@@ -212,7 +212,7 @@ services:
       CDP_JWT_ISSUER: https://local.tokens.sts.global.api.aws
       CDP_JWT_JWKS_URI: http://aws-sts-stub:4571/.well-known/jwks.json
       AWS_ACCOUNT: '000000000000'
-      STS_ALLOWED_CALLERS: digital-waste-tracking-admin-ui,waste-movement-external-api,digital-waste-tracking-uat
+      STS_ALLOWED_CALLERS: digital-waste-tracking-admin-ui,waste-movement-external-api,digital-waste-tracking-uat,digital-waste-tracking-fe-uat
       ACCESS_CRED_WASTE_MOVEMENT_EXTERNAL_API: d2FzdGUtbW92ZW1lbnQtZXh0ZXJuYWwtYXBpPWxvY2FsLWV4dGVybmFsLWFwaQ==
       # For the admin UI's Software providers page
       ACCESS_CRED_DIGITAL_WASTE_TRACKING_ADMIN_UI: ZGlnaXRhbC13YXN0ZS10cmFja2luZy1hZG1pbi11aT1sb2NhbC1hZG1pbi11aQ==
