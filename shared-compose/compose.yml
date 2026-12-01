@@ -26,11 +26,13 @@ services:
       JWT_JWKS_URI: http://floci:4566/eu-west-2_LOCAL/.well-known/jwks.json
       WASTE_TRACKING_SERVICE_URL: http://waste-tracking-id-backend:3001
       WASTE_MOVEMENT_SERVICE_URL: http://waste-movement-backend:3001
+      # beta-3 onwards
+      WASTE_MOVEMENT_API_SERVICE_URL: http://waste-movement-api:3001
       WASTE_ORGANISATION_SERVICE_URL: http://waste-organisation-backend:3001
       DWT_CLIENT_SYNC_SERVICE_URL: http://dwt-client-sync:3001
       SERVICE_AUTH_PASSWORD: local-external-api
       # Local and CI only; each CDP environment sets its own list
-      API_VERSIONS_ENABLED: ${API_VERSIONS_ENABLED:-beta-1,beta-2}
+      API_VERSIONS_ENABLED: ${API_VERSIONS_ENABLED:-beta-1,beta-2,beta-3}
     networks:
       - cdp-tenant
 
