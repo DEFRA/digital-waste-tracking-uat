@@ -16,6 +16,8 @@ services:
         condition: service_healthy
       floci:
         condition: service_healthy
+      aws-sts-stub:
+        condition: service_healthy
     environment:
       PORT: 3001
       NODE_ENV: development
@@ -31,6 +33,15 @@ services:
       WASTE_ORGANISATION_SERVICE_URL: http://waste-organisation-backend:3001
       DWT_CLIENT_SYNC_SERVICE_URL: http://dwt-client-sync:3001
       SERVICE_AUTH_PASSWORD: local-external-api
+      # Calls client sync with STS tokens instead of basic auth when set. The
+      # tokens come from aws-sts-stub, which names the caller after the access key
+      DWT_CLIENT_SYNC_STS_AUDIENCE: ${DWT_CLIENT_SYNC_STS_AUDIENCE:-}
+      AWS_REGION: eu-west-2
+      AWS_ENDPOINT_URL_STS: http://aws-sts-stub:4571
+      AWS_ACCESS_KEY_ID: waste-movement-external-api
+      AWS_SECRET_ACCESS_KEY: test
+      # The token library needs credentials that expire, as CDP's do
+      AWS_CREDENTIAL_EXPIRATION: '2099-01-01T00:00:00Z'
       # Local and CI only; each CDP environment sets its own list
       API_VERSIONS_ENABLED: ${API_VERSIONS_ENABLED:-beta-1,beta-2,beta-3}
     networks:
