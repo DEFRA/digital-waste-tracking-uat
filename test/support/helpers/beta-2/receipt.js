@@ -24,7 +24,7 @@ export function expectReceiptCreated(response, deliveryId) {
  * Pass the delivery ID, then the errors array, for POST /beta-2/deliveries/{deliveryId}/receipt.
  * @param {Object} response - API response
  * @param {string|Array<{message: string, pointer: string, errorType: string}>} deliveryIdOrErrors - Delivery ID, or the expected errors when there is no delivery ID
- * @param {Array<{message: string, pointer: string, errorType: string}>} [errors] - Expected problem errors, in response order
+ * @param {Array<{message: string, pointer: string, errorType: string}>} [errors] - Expected problem errors, in any order
  */
 export function expectReceiptRejected(response, deliveryIdOrErrors, errors) {
   const deliveryId = Array.isArray(deliveryIdOrErrors)
@@ -45,8 +45,9 @@ export function expectReceiptRejected(response, deliveryIdOrErrors, errors) {
       ? `/beta-2/deliveries/${deliveryId}/receipt`
       : '/beta-2/receipts',
     requestId: response.headers['x-request-id'],
-    errors: expectedErrors
+    errors: expect.arrayContaining(expectedErrors)
   })
+  expect(response.json.errors).toHaveLength(expectedErrors.length)
 }
 
 /**

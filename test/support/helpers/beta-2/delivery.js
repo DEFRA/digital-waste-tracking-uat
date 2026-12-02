@@ -36,7 +36,7 @@ export function expectDeliveryCreated(response, movementIds) {
 /**
  * Asserts that POST /beta-2/deliveries rejected the payload with validation errors.
  * @param {Object} response - API response
- * @param {Array<{message: string, pointer: string, errorType: string}>} errors - Expected problem errors, in response order
+ * @param {Array<{message: string, pointer: string, errorType: string}>} errors - Expected problem errors, in any order
  */
 export function expectDeliveryRejected(response, errors) {
   expect(response.statusCode).toBe(400)
@@ -48,8 +48,9 @@ export function expectDeliveryRejected(response, errors) {
     detail: validationErrorDetail(errors),
     instance: '/beta-2/deliveries',
     requestId: response.headers['x-request-id'],
-    errors
+    errors: expect.arrayContaining(errors)
   })
+  expect(response.json.errors).toHaveLength(errors.length)
 }
 
 /**

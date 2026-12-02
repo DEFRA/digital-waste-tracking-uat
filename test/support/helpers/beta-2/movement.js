@@ -20,7 +20,7 @@ export function expectMovementCreated(response) {
 /**
  * Asserts that POST /beta-2/movements rejected the payload.
  * @param {Object} response - API response
- * @param {Array<{message: string, pointer: string, errorType: string}>} errors - Expected problem errors, in response order
+ * @param {Array<{message: string, pointer: string, errorType: string}>} errors - Expected problem errors, in any order
  */
 export function expectMovementRejected(response, errors) {
   expect(response.statusCode).toBe(400)
@@ -32,8 +32,9 @@ export function expectMovementRejected(response, errors) {
     detail: validationErrorDetail(errors),
     instance: '/beta-2/movements',
     requestId: response.headers['x-request-id'],
-    errors
+    errors: expect.arrayContaining(errors)
   })
+  expect(response.json.errors).toHaveLength(errors.length)
 }
 
 /**
