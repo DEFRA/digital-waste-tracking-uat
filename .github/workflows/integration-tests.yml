@@ -34,6 +34,9 @@ jobs:
 
       - name: Start Docker Compose Services
         id: start-docker-compose-services
+        env:
+          # The external API calls client sync with STS tokens from aws-sts-stub
+          DWT_CLIENT_SYNC_STS_AUDIENCE: dwt-client-sync
         run: |
           docker compose -f ${{ inputs.compose-file }} up -d --build --wait
           docker compose -f ${{ inputs.compose-file }} ps
@@ -64,6 +67,13 @@ jobs:
           WASTE_MOVEMENT_BACKEND_API_BASE_URL: http://waste-movement-backend:3001
           WASTE_ORGANISATION_BACKEND_API_BASE_URL: http://waste-organisation-backend:3001
           WASTE_MOVEMENT_CLIENT_SYNC_API_BASE_URL: http://dwt-client-sync:3001
+          # Call client sync with STS tokens from aws-sts-stub, reached on its
+          # published port. The stub names the caller after the access key
+          CLIENT_SYNC_STS_AUDIENCE: dwt-client-sync
+          AWS_ENDPOINT_URL_STS: http://localhost:4571
+          AWS_REGION: eu-west-2
+          AWS_ACCESS_KEY_ID: digital-waste-tracking-uat
+          AWS_SECRET_ACCESS_KEY: test
           HTTP_PROXY: http://localhost:8080
           PROXY_MODE: zap
           ZAP_API_KEY: local-zap-key
