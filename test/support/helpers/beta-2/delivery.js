@@ -36,21 +36,30 @@ export function expectDeliveryCreated(response, movementIds) {
 /**
  * Asserts that POST /beta-2/deliveries rejected the payload with validation errors.
  * @param {Object} response - API response
+ * @param {Array<{message: string, pointer: string, errorType: string}>} errors - Expected problem errors, in any order
  */
-export function expectDeliveryRejected(response) {
+export function expectDeliveryRejected(response, errors) {
   expect(response.statusCode).toBe(400)
   expect(response.headers['content-type']).toContain('application/problem+json')
   expect(response.headers['x-request-id']).toEqual(expect.any(String))
   expect(response.json).toEqual({
     type: beta2.badRequestType,
     title: 'Bad Request',
-    // TODO: Expect a 'detail' value once this is completed: https://eaflood.atlassian.net/browse/DWTC-221
-    detail: expect.stringMatching(/^\d+ validation errors? occurred$/),
+    detail: validationErrorDetail(errors),
     instance: '/beta-2/deliveries',
     requestId: response.headers['x-request-id'],
-    // TODO: Expect a specic set of 'errors' once this is completed: https://eaflood.atlassian.net/browse/DWTC-221
-    errors: expect.any(Array)
+    errors: expect.arrayContaining(errors)
   })
+  expect(response.json.errors).toHaveLength(errors.length)
+}
+
+/**
+ * @param {Array} errors
+ * @returns {string}
+ */
+function validationErrorDetail(errors) {
+  const count = errors.length
+  return `${count} validation error${count === 1 ? '' : 's'} occurred`
 }
 
 /**
