@@ -243,6 +243,7 @@ Tests are organized into logical groups:
 - `npm run test:integration` - Integration API tests (excludes `@Authentication`)
 - `npm run test:uat` - UAT profile including bulk upload and authentication
 - `npm run test:uat:phase-parity` - Phase parity tests (left out of `test:uat`)
+- `npm run test:uat:beta-3` - DWTC-354 POST route parity, API-code header and beta-2 deprecation checks. Use the standard test credentials and a lower environment with both beta-2 and beta-3 enabled. For shared Compose, start the gateway with `API_VERSIONS_ENABLED=beta-1,beta-2,beta-3`. This profile creates synthetic records through both versions.
 - `npm run test:smoke` - Tests tagged `@smoke`
 - `npm run test:prod-smoke` - Tests tagged `@prod-smoke` (A small subset of tests to run after production releases)
 - `npm run test:zap-gate` - ZAP gate only (`PROXY_MODE=off`, with `API_CODE` and `ORGANISATION_ID` set so setup skips organisation creation; requires scan artefacts)

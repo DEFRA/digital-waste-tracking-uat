@@ -125,9 +125,14 @@ export class WasteMovementExternalAPI extends BaseAPI {
       }
     }
 
-    this.beta2 = {
+    this.beta2 = this.createVersionClient('beta-2')
+    this.beta3 = this.createVersionClient('beta-3')
+  }
+
+  createVersionClient(version) {
+    return {
       /**
-       * POST /beta-2/movements. apiCode is the x-api-code header, not part of the body.
+       * POST /{version}/movements. apiCode is the x-api-code header, not part of the body.
        * @param {Object} movementData
        * @param {string|null} [apiCode] - Header value. Defaults to the run API code. A falsy value omits the header.
        * @returns {Promise<import('./base-api.js').JsonResponse>}
@@ -146,7 +151,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
         }
 
         const { statusCode, headers, json } = await this.post(
-          `/beta-2/movements`,
+          `/${version}/movements`,
           JSON.stringify(movementData),
           requestHeaders
         )
@@ -159,7 +164,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
       },
 
       /**
-       * POST /beta-2/movements/{movementId}/collection. apiCode is the x-api-code header, not part of the body.
+       * POST /{version}/movements/{movementId}/collection. apiCode is the x-api-code header, not part of the body.
        * @param {string} movementId
        * @param {Object} collectionData
        * @param {string|null} [apiCode] - Header value. Defaults to the run API code. A falsy value omits the header.
@@ -180,7 +185,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
         }
 
         const { statusCode, headers, json } = await this.post(
-          `/beta-2/movements/${movementId}/collection`,
+          `/${version}/movements/${movementId}/collection`,
           JSON.stringify(collectionData),
           requestHeaders
         )
@@ -193,7 +198,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
       },
 
       /**
-       * POST /beta-2/deliveries. apiCode is the x-api-code header, not part of the body.
+       * POST /{version}/deliveries. apiCode is the x-api-code header, not part of the body.
        * @param {Object} deliveryData
        * @param {string|null} [apiCode] - Header value. Defaults to the run API code. A falsy value omits the header.
        * @returns {Promise<import('./base-api.js').JsonResponse>}
@@ -212,7 +217,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
         }
 
         const { statusCode, headers, json } = await this.post(
-          `/beta-2/deliveries`,
+          `/${version}/deliveries`,
           JSON.stringify(deliveryData),
           requestHeaders
         )
@@ -225,7 +230,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
       },
 
       /**
-       * POST /beta-2/deliveries/{deliveryId}/receipt. apiCode is the x-api-code header, not part of the body.
+       * POST /{version}/deliveries/{deliveryId}/receipt. apiCode is the x-api-code header, not part of the body.
        * @param {string} deliveryId
        * @param {Object} receiptData
        * @param {string|null} [apiCode] - Header value. Defaults to the run API code. A falsy value omits the header.
@@ -246,7 +251,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
         }
 
         const { statusCode, headers, json } = await this.post(
-          `/beta-2/deliveries/${deliveryId}/receipt`,
+          `/${version}/deliveries/${deliveryId}/receipt`,
           JSON.stringify(receiptData),
           requestHeaders
         )
@@ -259,7 +264,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
       },
 
       /**
-       * POST /beta-2/receipts. apiCode is the x-api-code header, not part of the body.
+       * POST /{version}/receipts. apiCode is the x-api-code header, not part of the body.
        * @param {Object} receiptData
        * @param {string|null} [apiCode] - Header value. Defaults to the run API code. A falsy value omits the header.
        * @returns {Promise<import('./base-api.js').JsonResponse>}
@@ -278,7 +283,7 @@ export class WasteMovementExternalAPI extends BaseAPI {
         }
 
         const { statusCode, headers, json } = await this.post(
-          `/beta-2/receipts`,
+          `/${version}/receipts`,
           JSON.stringify(receiptData),
           requestHeaders
         )
