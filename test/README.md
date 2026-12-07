@@ -251,6 +251,8 @@ Tests are organized into logical groups:
 - `jest --testPathPattern=test/specs/Authentication/` - Run specific test directories
 - `jest --testNamePattern="should authenticate successfully"` - Run tests matching a pattern
 
+The beta-2 and beta-3 packs are maintained separately. When fixing a scenario or fixture that applies to both versions, check the corresponding file in the other pack and update it where the contracts still agree.
+
 **Source env and open Allure report:**
 
 - `npm run source:clean:test:integration:report` — integration tests
