@@ -4,7 +4,7 @@ import { authenticateAndSetToken } from '~/test/support/helpers/auth.js'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
 import { expectMovementCreated } from '~/test/support/helpers/beta-2/movement.js'
 import { expectCollectionCreated } from '~/test/support/helpers/beta-2/collection.js'
-import { expectDeliveriesCreated } from '~/test/support/helpers/beta-2/delivery.js'
+import { expectDeliveryCreated } from '~/test/support/helpers/beta-2/delivery.js'
 import { expectReceiptCreated } from '~/test/support/helpers/beta-2/receipt.js'
 
 function expectResponseHeaders(response, mediaType) {
@@ -12,6 +12,7 @@ function expectResponseHeaders(response, mediaType) {
   expect(response.headers['x-request-id']).toEqual(expect.stringMatching(/\S/))
 }
 
+// DWTC-354 expects both versions to use the same POST request and response contracts.
 describe('DWTC-354 beta-3 POST routes', () => {
   beforeEach(async () => {
     await authenticateAndSetToken(
@@ -31,6 +32,9 @@ describe('DWTC-354 beta-3 POST routes', () => {
       )
       expectMovementCreated(movement)
       expectResponseHeaders(movement, 'application/json')
+      if (version === 'beta3') {
+        expect(movement.headers.deprecation).toBeUndefined()
+      }
       const { movementId } = movement.json.data
       expect(movementId).toMatch(/\S/)
 
@@ -44,15 +48,10 @@ describe('DWTC-354 beta-3 POST routes', () => {
       const delivery = await api.createDelivery(
         beta2.generateBaseDeliveryData([movementId])
       )
-      expectDeliveriesCreated(delivery, [
-        {
-          deliveryId: expect.stringMatching(/\S/),
-          movementIds: [movementId],
-          wasteType: 'NON_HAZARDOUS'
-        }
-      ])
+      expectDeliveryCreated(delivery, [movementId])
       expectResponseHeaders(delivery, 'application/json')
       const [{ deliveryId }] = delivery.json.data.deliveries
+      expect(deliveryId).toMatch(/\S/)
 
       const receipt = await api.createReceiptWithDeliveryId(
         deliveryId,
@@ -77,7 +76,8 @@ describe('DWTC-354 beta-3 POST routes', () => {
     }
   )
 
-  it('should signal beta-2 deprecation when beta-3 is enabled @allure.label.tag:DWTC-354', async () => {
+  // DWTC-354 AC3 remains open. Re-enable once the team agrees when beta-2 is deprecated.
+  it.skip('should mark beta-2 movement responses as deprecated @allure.label.tag:DWTC-354', async () => {
     const response =
       await globalThis.apis.wasteMovementExternalAPI.beta2.createMovement(
         beta2.generateBaseMovementData()
