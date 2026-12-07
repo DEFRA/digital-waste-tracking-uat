@@ -76,18 +76,6 @@ describe('DWTC-354 beta-3 POST routes', () => {
     }
   )
 
-  // DWTC-354 AC3 remains open. Re-enable once the team agrees when beta-2 is deprecated.
-  it.skip('should mark beta-2 movement responses as deprecated @allure.label.tag:DWTC-354', async () => {
-    const response =
-      await globalThis.apis.wasteMovementExternalAPI.beta2.createMovement(
-        beta2.generateBaseMovementData()
-      )
-
-    expectMovementCreated(response)
-    expectResponseHeaders(response, 'application/json')
-    expect(response.headers.deprecation).toBe('true')
-  })
-
   it('should require the beta-3 API code header @allure.label.tag:DWTC-354', async () => {
     const response =
       await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
