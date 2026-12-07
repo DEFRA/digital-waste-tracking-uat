@@ -243,12 +243,15 @@ Tests are organized into logical groups:
 - `npm run test:integration` - Integration API tests (excludes `@Authentication`)
 - `npm run test:uat` - UAT profile including bulk upload and authentication
 - `npm run test:uat:phase-parity` - Phase parity tests (left out of `test:uat`)
+- `npm run test:uat:beta-3` - The beta-3 POST suite, based on the beta-2 scenario pack. Use the standard test credentials and an environment with beta-3 enabled. For shared Compose, start the gateway with `API_VERSIONS_ENABLED=beta-1,beta-2,beta-3`. This profile creates synthetic records through beta-3.
 - `npm run test:smoke` - Tests tagged `@smoke`
 - `npm run test:prod-smoke` - Tests tagged `@prod-smoke` (A small subset of tests to run after production releases)
 - `npm run test:zap-gate` - ZAP gate only (`PROXY_MODE=off`, with `API_CODE` and `ORGANISATION_ID` set so setup skips organisation creation; requires scan artefacts)
 - `jest` - Run Jest directly without report scripts
 - `jest --testPathPattern=test/specs/Authentication/` - Run specific test directories
 - `jest --testNamePattern="should authenticate successfully"` - Run tests matching a pattern
+
+The beta-2 and beta-3 packs are maintained separately. When fixing a scenario or fixture that applies to both versions, check the corresponding file in the other pack and update it where the contracts still agree.
 
 **Source env and open Allure report:**
 
