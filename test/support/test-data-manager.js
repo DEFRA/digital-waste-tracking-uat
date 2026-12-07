@@ -1,5 +1,6 @@
 export { beta1 } from './test-data/beta-1.js'
 export { beta2 } from './test-data/beta-2.js'
+export { beta3 } from './test-data/beta-3.js'
 
 /**
  * Generate base waste receipt data with only all required fields according to current API implementation

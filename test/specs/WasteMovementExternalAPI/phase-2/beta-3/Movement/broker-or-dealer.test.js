@@ -1,0 +1,187 @@
+import { describe, it, beforeEach } from '@jest/globals'
+import { beta3 } from '~/test/support/test-data-manager.js'
+import { authenticateAndSetToken } from '~/test/support/helpers/auth.js'
+import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
+import {
+  expectMovementCreated,
+  expectMovementRejected
+} from '~/test/support/helpers/beta-3/movement.js'
+
+describe('Beta-3 Movement Creation - Broker or dealer', () => {
+  let movementData
+
+  beforeEach(async () => {
+    movementData = beta3.generateBaseMovementData()
+    await authenticateAndSetToken(
+      globalThis.testConfig.cognitoClientId,
+      globalThis.testConfig.cognitoClientSecret
+    )
+  })
+
+  describe('Successful Creation', () => {
+    it('should create a movement when broker or dealer involvement is declared as false @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      movementData.brokerOrDealer = { isPresent: false }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementCreated(response)
+    })
+
+    it('should create a movement when more than one broker or dealer is declared @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      const broker = beta3.brokerOrDealer()
+      broker.address = beta3.brokerOrDealerAddress()
+      movementData.brokerOrDealer = {
+        isPresent: true,
+        items: [broker, beta3.secondBrokerOrDealer()]
+      }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementCreated(response)
+    })
+
+    it('should create a movement when a broker or dealer gives a reason instead of a registration number @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      const broker = beta3.brokerOrDealer()
+      delete broker.registrationNumber
+      broker.reasonForNoRegistrationNumber = beta3.reasonForNoRegistrationNumber
+      movementData.brokerOrDealer = { isPresent: true, items: [broker] }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementCreated(response)
+    })
+  })
+
+  describe('Problem Responses', () => {
+    it('should reject a broker or dealer when the organisation name is missing @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      const broker = beta3.brokerOrDealer()
+      delete broker.organisationName
+      movementData.brokerOrDealer = { isPresent: true, items: [broker] }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementRejected(response, [
+        {
+          message: "'organisationName' is required",
+          pointer: '/brokerOrDealer/items/0/organisationName',
+          errorType: 'NotProvided'
+        }
+      ])
+    })
+
+    it('should reject a broker or dealer when neither a registration number nor a reason is given @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      const broker = beta3.brokerOrDealer()
+      delete broker.registrationNumber
+      movementData.brokerOrDealer = { isPresent: true, items: [broker] }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementRejected(response, [
+        {
+          message: "Required when 'registrationNumber' is not provided",
+          pointer: '/brokerOrDealer/items/0/reasonForNoRegistrationNumber',
+          errorType: 'NotProvided'
+        }
+      ])
+    })
+
+    it('should reject a broker or dealer when both a registration number and a reason are given @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      const broker = beta3.brokerOrDealer()
+      broker.reasonForNoRegistrationNumber = beta3.reasonForNoRegistrationNumber
+      movementData.brokerOrDealer = { isPresent: true, items: [broker] }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementRejected(response, [
+        {
+          message: "Not allowed when 'registrationNumber' is provided",
+          pointer: '/brokerOrDealer/items/0/reasonForNoRegistrationNumber',
+          errorType: 'NotAllowed'
+        }
+      ])
+    })
+
+    it('should reject a broker or dealer when neither an email address nor a phone number is given @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      const broker = beta3.brokerOrDealer()
+      broker.contactDetails = {}
+      movementData.brokerOrDealer = { isPresent: true, items: [broker] }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementRejected(response, [
+        {
+          message: "Required when 'emailAddress' is not provided",
+          pointer: '/brokerOrDealer/items/0/contactDetails/phoneNumber',
+          errorType: 'NotProvided'
+        }
+      ])
+    })
+
+    it('should reject a movement when a broker or dealer is declared as involved but no details are given @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      movementData.brokerOrDealer = { isPresent: true }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementRejected(response, [
+        {
+          message: "Required when 'isPresent' is true",
+          pointer: '/brokerOrDealer/items',
+          errorType: 'NotProvided'
+        }
+      ])
+    })
+
+    it('should reject a movement when broker or dealer details are given but involvement is false @allure.label.tag:DWTC-197', async () => {
+      await addAllureLink('/DWTC-197', 'DWTC-197', 'jira')
+      movementData.brokerOrDealer = {
+        isPresent: false,
+        items: [beta3.brokerOrDealer()]
+      }
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createMovement(
+          movementData
+        )
+
+      expectMovementRejected(response, [
+        {
+          message: "Not allowed when 'isPresent' is false or absent",
+          pointer: '/brokerOrDealer/items',
+          errorType: 'NotAllowed'
+        }
+      ])
+    })
+  })
+})
