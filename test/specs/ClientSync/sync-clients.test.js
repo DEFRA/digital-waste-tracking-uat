@@ -93,7 +93,9 @@ describe('Sync clients from DWT Client Sync Service', () => {
         expect(createStatus).toBe(200)
         createdClientId = created.clientId
 
-        await globalThis.apis.wasteMovementClientSyncAPI.syncClients()
+        const { statusCode: syncStatus } =
+          await globalThis.apis.wasteMovementClientSyncAPI.syncClients()
+        expect(syncStatus).toBe(200)
 
         const { statusCode, json: client } =
           await globalThis.apis.wasteMovementClientSyncAPI.getClient(
