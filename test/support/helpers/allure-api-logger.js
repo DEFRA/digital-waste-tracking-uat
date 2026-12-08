@@ -6,6 +6,14 @@
 
 const REDACTED = '[REDACTED]'
 
+const SENSITIVE_BODY_KEYS = new Set([
+  'access_token',
+  'clientsecret',
+  'client_secret',
+  'refresh_token',
+  'id_token'
+])
+
 /**
  * Whether a header name should be redacted in Allure attachments.
  * @param {string} headerName - Header name
@@ -13,7 +21,11 @@ const REDACTED = '[REDACTED]'
  */
 function isSensitiveHeaderName(headerName) {
   const lowerName = headerName.toLowerCase()
-  return lowerName.includes('authorization') || lowerName === 'x-dwt-client-id'
+  return (
+    lowerName.includes('authorization') ||
+    lowerName === 'x-dwt-client-id' ||
+    lowerName === 'x-api-key'
+  )
 }
 
 /**
@@ -40,23 +52,34 @@ function sanitizeHeadersForAllure(headers) {
 }
 
 /**
- * Recursively redact access_token properties on a cloned value
- * (e.g. Cognito OAuth response bodies).
+ * Whether a JSON property should be redacted in an Allure body.
+ * Applies when production smoke runs set REDACT_SENSITIVE_ALLURE_HEADERS.
+ * @param {string} key - Property name
+ * @returns {boolean}
+ */
+function isRedactedBodyKey(key) {
+  return (
+    globalThis.testConfig.redactSensitiveAllureHeaders &&
+    SENSITIVE_BODY_KEYS.has(key.toLowerCase())
+  )
+}
+
+/**
+ * Recursively redact sensitive properties on a cloned value.
  * @param {any} value - JSON-like value
  * @returns {any}
  */
-function redactAccessTokenDeep(value) {
+function redactSensitiveBodyDeep(value) {
   if (Array.isArray(value)) {
-    return value.map((item) => redactAccessTokenDeep(item))
+    return value.map((item) => redactSensitiveBodyDeep(item))
   }
 
   if (value !== null && typeof value === 'object') {
     const sanitized = {}
     for (const [key, nestedValue] of Object.entries(value)) {
-      sanitized[key] =
-        key.toLowerCase() === 'access_token'
-          ? REDACTED
-          : redactAccessTokenDeep(nestedValue)
+      sanitized[key] = isRedactedBodyKey(key)
+        ? REDACTED
+        : redactSensitiveBodyDeep(nestedValue)
     }
     return sanitized
   }
@@ -65,7 +88,7 @@ function redactAccessTokenDeep(value) {
 }
 
 /**
- * Return a copy of a body with access_token redacted for Allure.
+ * Return a copy of a body with sensitive values redacted for Allure.
  * Does not mutate the original body.
  * @param {string|Object|null} body - Request or response body
  * @returns {string|Object|null}
@@ -77,13 +100,13 @@ function sanitizeBodyForAllure(body) {
 
   if (typeof body === 'string') {
     try {
-      return redactAccessTokenDeep(JSON.parse(body))
+      return redactSensitiveBodyDeep(JSON.parse(body))
     } catch {
       return body
     }
   }
 
-  return redactAccessTokenDeep(body)
+  return redactSensitiveBodyDeep(body)
 }
 
 /**

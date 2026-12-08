@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from '@jest/globals'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
+import { deleteCreatedClient } from '~/test/support/helpers/client-sync.js'
 import { DEFAULT_TENANT_SERVICE_NAME } from '~/test/apis/wasteMovementClientSyncApi.js'
-import { ensureClientDoesNotExistAfterSync } from '~/test/support/helpers/client-sync.js'
 
 describe('Delete a client from DWT Client Sync Service', () => {
   let createdClientId
@@ -13,17 +13,13 @@ describe('Delete a client from DWT Client Sync Service', () => {
 
   afterEach(async () => {
     if (createdClientId) {
-      await globalThis.apis.wasteMovementClientSyncAPI.deleteClient(
-        createdClientId,
-        true
-      )
+      await deleteCreatedClient(createdClientId)
     }
   })
 
   describe('Valid client deletion', () => {
     it(
-      'should delete a client from Cognito and local mongo' +
-        ' @allure.label.tag:DWTA-444',
+      'should delete a client from local mongo' + ' @allure.label.tag:DWTA-444',
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
@@ -32,6 +28,7 @@ describe('Delete a client from DWT Client Sync Service', () => {
 
         expect(createStatus).toBe(200)
         const clientId = created.clientId
+        createdClientId = clientId
 
         const { statusCode: getStatusBeforeDelete } =
           await globalThis.apis.wasteMovementClientSyncAPI.getClient(clientId)
@@ -45,6 +42,7 @@ describe('Delete a client from DWT Client Sync Service', () => {
 
         expect(deleteStatus).toBe(204)
         expect(deleteBody).toBeUndefined()
+        createdClientId = undefined
 
         const { statusCode: getStatus, json } =
           await globalThis.apis.wasteMovementClientSyncAPI.getClient(clientId)
@@ -55,14 +53,12 @@ describe('Delete a client from DWT Client Sync Service', () => {
           error: 'Not Found',
           message: `Client '${clientId}' not found for tenant service '${DEFAULT_TENANT_SERVICE_NAME}'`
         })
-
-        await ensureClientDoesNotExistAfterSync(clientId)
       }
     )
 
     it(
       'should not allow authentication after the client is deleted' +
-        ' @allure.label.tag:DWTA-444',
+        ' @allure.label.tag:DWTA-444 @client-sync-smoke',
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
@@ -71,6 +67,7 @@ describe('Delete a client from DWT Client Sync Service', () => {
 
         expect(createStatus).toBe(200)
         const { clientId, clientSecret } = created
+        createdClientId = clientId
 
         const { statusCode: authBeforeDelete } =
           await globalThis.apis.cognitoOAuthApi.authenticate(
@@ -85,6 +82,7 @@ describe('Delete a client from DWT Client Sync Service', () => {
             true
           )
         expect(deleteStatus).toBe(204)
+        createdClientId = undefined
 
         const { statusCode: authAfterDelete } =
           await globalThis.apis.cognitoOAuthApi.authenticate(

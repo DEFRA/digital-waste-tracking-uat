@@ -229,8 +229,24 @@ export class TestConfig {
   }
 
   /**
-   * Whether Allure attachments should redact sensitive header values.
-   * Set for production smoke runs.
+   * Exact client name for client-sync smoke creates in perf, ext-test, and production.
+   * Optional in perf and ext-test, mandatory in production. Set it only in those
+   * environments. When set, every `createClient` call uses this name. Unset keeps
+   * the name the test passed. The name must match `^[\w.-]+$` and be at most 128
+   * characters.
+   * @returns {string|undefined}
+   */
+  get clientSyncSmokeClientName() {
+    const name = process.env.CLIENT_SYNC_SMOKE_CLIENT_NAME
+    if (name == null || name === '') {
+      return undefined
+    }
+    return name
+  }
+
+  /**
+   * Whether Allure attachments should redact sensitive headers and body fields.
+   * Set by `test:prod-smoke` and `test:uat:client-sync-smoke`.
    * @returns {boolean}
    */
   get redactSensitiveAllureHeaders() {

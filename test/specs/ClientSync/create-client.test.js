@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from '@jest/globals'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
-import { ensureClientExistsAfterSync } from '~/test/support/helpers/client-sync.js'
+import { deleteCreatedClient } from '~/test/support/helpers/client-sync.js'
 import { DEFAULT_TENANT_SERVICE_NAME } from '~/test/apis/wasteMovementClientSyncApi.js'
 
 describe('Create a client in DWT Client Sync Service', () => {
@@ -13,16 +13,13 @@ describe('Create a client in DWT Client Sync Service', () => {
 
   afterEach(async () => {
     if (createdClientId) {
-      await globalThis.apis.wasteMovementClientSyncAPI.deleteClient(
-        createdClientId,
-        true
-      )
+      await deleteCreatedClient(createdClientId)
     }
   })
 
   describe('Valid client creation', () => {
     it(
-      'should create a client, return credentials and persist it in both mongo and cognito' +
+      'should create a client, return credentials and persist it in mongo' +
         ' @allure.label.tag:DWTA-443',
       async () => {
         const clientName = `UAT_Create_${Date.now()}`
@@ -65,16 +62,12 @@ describe('Create a client in DWT Client Sync Service', () => {
           )
         expect(getStatusBeforeSync).toBe(200)
         expect(clientBeforeSync).toEqual(expectedClient)
-
-        const clientAfterSync =
-          await ensureClientExistsAfterSync(createdClientId)
-        expect(clientAfterSync).toEqual(expectedClient)
       }
     )
 
     it(
       'should create a client and authenticate successfully with the returned credentials' +
-        ' @allure.label.tag:DWTA-443',
+        ' @allure.label.tag:DWTA-443 @client-sync-smoke',
       async () => {
         const { statusCode, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(

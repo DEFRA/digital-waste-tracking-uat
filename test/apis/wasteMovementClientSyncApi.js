@@ -87,6 +87,7 @@ export class WasteMovementClientSyncAPI extends BaseAPI {
 
   /**
    * POST /clients/{tenantServiceName} — create a Cognito client and sync local cache.
+   * When `CLIENT_SYNC_SMOKE_CLIENT_NAME` is set, that name is sent instead of `clientName`.
    * @param {string} clientName - Display name for the new client
    * @param {string} [tenantServiceName=DEFAULT_TENANT_SERVICE_NAME] - Tenant service name
    * @returns {Promise<import('./base-api.js').JsonResponse>}
@@ -95,12 +96,13 @@ export class WasteMovementClientSyncAPI extends BaseAPI {
     clientName,
     tenantServiceName = DEFAULT_TENANT_SERVICE_NAME
   ) {
+    const name = globalThis.testConfig.clientSyncSmokeClientName ?? clientName
     const requestHeaders = await this.#requestHeaders({
       'Content-Type': 'application/json'
     })
     const { statusCode, headers, json } = await this.post(
       `/clients/${encodeURIComponent(tenantServiceName)}`,
-      JSON.stringify({ clientName }),
+      JSON.stringify({ clientName: name }),
       requestHeaders
     )
     return { statusCode, headers, json }

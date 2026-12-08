@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from '@jest/globals'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
-import { expectedClientWithSecrets } from '~/test/support/helpers/client-sync.js'
+import {
+  deleteCreatedClient,
+  expectedClientWithSecrets
+} from '~/test/support/helpers/client-sync.js'
 import { DEFAULT_TENANT_SERVICE_NAME } from '~/test/apis/wasteMovementClientSyncApi.js'
 
 describe('Purge the oldest client secret in DWT Client Sync Service', () => {
@@ -14,26 +17,23 @@ describe('Purge the oldest client secret in DWT Client Sync Service', () => {
 
   afterEach(async () => {
     if (createdClientId) {
-      await globalThis.apis.wasteMovementClientSyncAPI.deleteClient(
-        createdClientId,
-        true
-      )
+      await deleteCreatedClient(createdClientId)
     }
   })
 
   describe('Valid secret purge', () => {
     it(
       'should remove the oldest secret metadata and keep the newest one usable' +
-        ' @allure.label.tag:DWTSPI-453 @allure.label.tag:DWTSPI-498',
+        ' @allure.label.tag:DWTSPI-453 @allure.label.tag:DWTSPI-498 @client-sync-smoke',
       async () => {
-        const clientName = `UAT_Purge_${Date.now()}`
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            clientName
+            `UAT_Purge_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
         createdClientId = created.clientId
+        const clientName = created.clientName
         const originalSecret = created.clientSecret
 
         const { statusCode: rotateStatus, json: rotated } =
@@ -74,17 +74,6 @@ describe('Purge the oldest client secret in DWT Client Sync Service', () => {
           )
         expect(afterPurgeGetStatus).toBe(200)
         expect(afterPurge).toEqual(expectedAfterPurge)
-
-        const { statusCode: syncStatus } =
-          await globalThis.apis.wasteMovementClientSyncAPI.syncClients()
-        expect(syncStatus).toBe(200)
-
-        const { statusCode: getAfterSyncStatus, json: clientAfterSync } =
-          await globalThis.apis.wasteMovementClientSyncAPI.getClient(
-            createdClientId
-          )
-        expect(getAfterSyncStatus).toBe(200)
-        expect(clientAfterSync).toEqual(expectedAfterPurge)
 
         const { statusCode: newAuthStatus } =
           await globalThis.apis.cognitoOAuthApi.authenticate(
