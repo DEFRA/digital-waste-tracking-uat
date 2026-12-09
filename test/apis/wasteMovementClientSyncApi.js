@@ -73,14 +73,17 @@ export class WasteMovementClientSyncAPI extends BaseAPI {
 
   /**
    * POST /clients/sync — refresh the clients database from the latest source.
+   * @param {number} [timeout=120000] - Timeout in milliseconds as an optional override for the default timeout values
    * @returns {Promise<import('./base-api.js').JsonResponse>}
    */
-  async syncClients() {
+  async syncClients(timeout = 120000) {
     const requestHeaders = await this.#requestHeaders()
     const { statusCode, headers, json } = await this.post(
       '/clients/sync',
       undefined,
-      requestHeaders
+      requestHeaders,
+      undefined,
+      timeout
     )
     return { statusCode, headers, json }
   }
