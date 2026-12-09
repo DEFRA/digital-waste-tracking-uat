@@ -1,10 +1,25 @@
-import { describe, it, expect, beforeEach, afterEach } from '@jest/globals'
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  jest
+} from '@jest/globals'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
 import {
   deleteCreatedClient,
   expectedClientWithSecrets
 } from '~/test/support/helpers/client-sync.js'
 import { DEFAULT_TENANT_SERVICE_NAME } from '~/test/apis/wasteMovementClientSyncApi.js'
+
+// A sync takes much longer in perf, ext-test, and prod because those
+// environments have many more clients. The Jest timeout for this file, and the
+// Undici timeout for sync, are 2 minutes.
+//
+// CDP rate limits block this suite in perf, ext-test, and prod. Run it locally,
+// or in dev and test.
+jest.setTimeout(120000)
 
 describe('Sync clients from DWT Client Sync Service', () => {
   let createdClientId
