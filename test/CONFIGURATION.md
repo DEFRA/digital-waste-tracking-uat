@@ -17,7 +17,7 @@ This test suite requires certain environment variables to be set for authenticat
 
 - `ENVIRONMENT`: The environment name (defaults to 'test')
 - `MAX_WORKERS`: Jest worker count, read from `testConfig.maxWorkers` when Jest loads its config. A missing or non-numeric value uses 3. Set it in `env.sh` before Jest starts, for example `export MAX_WORKERS=2`
-- `CLIENT_SYNC_SMOKE_CLIENT_NAME`: Exact name for `createClient` during `npm run test:uat:client-sync-smoke`. Must match `^[\w.-]+$` and be at most 128 characters. Optional in perf and ext-test, mandatory in production. Set it only in perf, ext-test, and production. That script is for those environments: they have a lot of users, so a sync call times out, and these tests do not call sync. The full `test:uat:client-sync` run ignores this variable. See `test/README.md`
+- `CLIENT_SYNC_SMOKE_CLIENT_NAME`: Exact name for every client-sync `createClient` call. Must match `^[\w.-]+$` and be at most 128 characters. Optional in perf and ext-test, mandatory in production. Set it only in perf, ext-test, and production. `npm run test:uat:client-sync-smoke` is for those environments: they have a lot of users, so a sync call times out, and these tests do not call sync. Leave it unset in other environments so tests keep their generated names. See `test/README.md`
 - `REDACT_SENSITIVE_ALLURE_HEADERS`: Set to `true` by `npm run test:prod-smoke` and `npm run test:uat:client-sync-smoke`. Allure then hides `authorization`, `x-dwt-client-id`, and `x-api-key` headers, and `access_token`, `clientSecret`, `client_secret`, `refresh_token`, and `id_token` in bodies
 - `RESULTS_OUTPUT_S3_PATH`: S3 path for publishing test results (used in CI/CD)
 - `API_CODE`: Organisation API code for movement payloads

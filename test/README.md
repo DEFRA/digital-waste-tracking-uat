@@ -259,7 +259,7 @@ The beta-2 and beta-3 packs are maintained separately. When fixing a scenario or
 
 `npm run test:uat:client-sync-smoke` is for perf, ext-test, and production. Those environments have a lot of users, so a sync call times out. It runs every ClientSync test whose name contains `@client-sync-smoke`. The tagged cases create a client and authenticate, delete a client, list every client and check its field names and formats, rotate a secret, replace a secret, and purge the oldest secret. None of them call sync.
 
-`CLIENT_SYNC_SMOKE_CLIENT_NAME` is optional in perf and ext-test, and mandatory in production. Set it only in those environments. The name must match `^[\w.-]+$` and be at most 128 characters. `npm run test:uat:client-sync-smoke` is the only script that applies it. `npm run test:uat:client-sync` keeps the generated name each test passes to `createClient`, even when this variable is set.
+`CLIENT_SYNC_SMOKE_CLIENT_NAME` is optional in perf and ext-test, and mandatory in production. Set it only in those environments. The name must match `^[\w.-]+$` and be at most 128 characters. When it is unset, each test keeps the generated name it passes to `createClient`. When it is set, every `createClient` call uses it, including a full `test:uat:client-sync` run.
 
 The smoke script runs one test at a time. With the fixed name set, overlapping creates would both ask for that name and one would receive 409. A run that stops before delete leaves that name in place; the next create then returns 409 until that client is deleted by hand. `afterEach` deletes a client the test still holds and expects 204.
 
