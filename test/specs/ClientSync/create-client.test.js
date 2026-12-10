@@ -22,7 +22,9 @@ describe('Create a client in DWT Client Sync Service', () => {
       'should create a client, return credentials and persist it in mongo' +
         ' @allure.label.tag:DWTA-443',
       async () => {
-        const clientName = `UAT_Create_${Date.now()}`
+        const clientName =
+          globalThis.testConfig.clientSyncSmokeClientName ??
+          `UAT_Create_${Date.now()}`
         const {
           statusCode,
           json: created,
@@ -71,7 +73,8 @@ describe('Create a client in DWT Client Sync Service', () => {
       async () => {
         const { statusCode, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Auth_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Auth_${Date.now()}`
           )
 
         expect(statusCode).toBe(200)
@@ -154,7 +157,8 @@ describe('Create a client in DWT Client Sync Service', () => {
       async () => {
         const { statusCode, json } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_MissingTenant_${Date.now()}`,
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_MissingTenant_${Date.now()}`,
             ''
           )
 
@@ -174,7 +178,8 @@ describe('Create a client in DWT Client Sync Service', () => {
         const unknownTenantServiceName = `unknown-tenant-${Date.now()}`
         const { statusCode, json } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_UnknownTenant`,
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_UnknownTenant`,
             unknownTenantServiceName
           )
 

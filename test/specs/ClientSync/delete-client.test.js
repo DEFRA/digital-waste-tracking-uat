@@ -23,7 +23,8 @@ describe('Delete a client from DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Delete_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Delete_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
@@ -62,7 +63,8 @@ describe('Delete a client from DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Delete_Auth_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Delete_Auth_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
@@ -120,7 +122,8 @@ describe('Delete a client from DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Delete_BadTenant_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Delete_BadTenant_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)

@@ -14,12 +14,12 @@ import {
 import { DEFAULT_TENANT_SERVICE_NAME } from '~/test/apis/wasteMovementClientSyncApi.js'
 
 // A sync takes much longer in perf, ext-test, and prod because those
-// environments have many more clients. The Jest timeout for this file, and the
-// Undici timeout for sync, are 2 minutes.
+// environments have many more clients. The Jest timeout for this file is 3
+// minutes. The Undici timeout for sync is 2 minutes.
 //
 // CDP rate limits block this suite in perf, ext-test, and prod. Run it locally,
 // or in dev and test.
-jest.setTimeout(120000)
+jest.setTimeout(180000)
 
 describe('Sync clients from DWT Client Sync Service', () => {
   let createdClientId
@@ -71,7 +71,8 @@ describe('Sync clients from DWT Client Sync Service', () => {
 
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Sync_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Sync_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
@@ -99,7 +100,9 @@ describe('Sync clients from DWT Client Sync Service', () => {
       'should create a client and ensure the client exists in Cognito following a sync' +
         ' @allure.label.tag:DWTA-335',
       async () => {
-        const clientName = `UAT_Sync_Create_${Date.now()}`
+        const clientName =
+          globalThis.testConfig.clientSyncSmokeClientName ??
+          `UAT_Sync_Create_${Date.now()}`
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
             clientName
@@ -131,7 +134,8 @@ describe('Sync clients from DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Sync_Delete_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Sync_Delete_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
@@ -169,7 +173,8 @@ describe('Sync clients from DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Sync_Rotate_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Sync_Rotate_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
@@ -210,7 +215,8 @@ describe('Sync clients from DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Sync_Replace_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Sync_Replace_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)

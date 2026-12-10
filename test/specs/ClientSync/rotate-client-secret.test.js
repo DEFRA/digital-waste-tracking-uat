@@ -28,7 +28,8 @@ describe('Rotate a client secret in DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Rotate_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Rotate_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
@@ -105,7 +106,9 @@ describe('Rotate a client secret in DWT Client Sync Service', () => {
       'should invalidate the original secret after rotating twice and keep two secret metadata entries' +
         ' @allure.label.tag:DWTA-445 @allure.label.tag:DWTSPI-498',
       async () => {
-        const clientName = `UAT_RotateTwice_${Date.now()}`
+        const clientName =
+          globalThis.testConfig.clientSyncSmokeClientName ??
+          `UAT_RotateTwice_${Date.now()}`
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
             clientName

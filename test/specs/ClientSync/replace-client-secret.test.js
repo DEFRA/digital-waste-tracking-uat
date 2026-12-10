@@ -27,7 +27,8 @@ describe('Replace a client secret in DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Replace_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Replace_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
@@ -165,7 +166,8 @@ describe('Replace a client secret in DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Replace_BadTenant_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Replace_BadTenant_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)

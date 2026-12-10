@@ -28,7 +28,8 @@ describe('Purge the oldest client secret in DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Purge_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Purge_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
@@ -95,7 +96,9 @@ describe('Purge the oldest client secret in DWT Client Sync Service', () => {
       'should return 204 when the client has only one secret, leave that secret usable, and keep one secret metadata entry' +
         ' @allure.label.tag:DWTSPI-453 @allure.label.tag:DWTSPI-498',
       async () => {
-        const clientName = `UAT_Purge_OneSecret_${Date.now()}`
+        const clientName =
+          globalThis.testConfig.clientSyncSmokeClientName ??
+          `UAT_Purge_OneSecret_${Date.now()}`
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
             clientName
@@ -183,7 +186,8 @@ describe('Purge the oldest client secret in DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Purge_BadTenant_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Purge_BadTenant_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
