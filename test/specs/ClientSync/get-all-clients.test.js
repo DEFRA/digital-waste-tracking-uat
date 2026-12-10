@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from '@jest/globals'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
+import { expectedSecretMatcher } from '~/test/support/helpers/client-sync.js'
 import { DEFAULT_TENANT_SERVICE_NAME } from '~/test/apis/wasteMovementClientSyncApi.js'
 
 describe('Get all clients from DWT Client Sync Service', () => {
@@ -73,6 +74,40 @@ describe('Get all clients from DWT Client Sync Service', () => {
             () => secondarySecretMatcher
           )
         })
+      }
+    )
+
+    it(
+      'should return every client with the expected field names and formats' +
+        ' @allure.label.tag:DWTA-334 @client-sync-smoke',
+      async () => {
+        const { statusCode, json: clients } =
+          await globalThis.apis.wasteMovementClientSyncAPI.getClients()
+
+        expect(statusCode).toBe(200)
+        expect(Array.isArray(clients)).toBe(true)
+        expect(clients.length).toBeGreaterThanOrEqual(2)
+
+        // Cognito keeps one secret, or two after a rotation
+        expect(
+          clients.map(
+            (client) =>
+              Array.isArray(client.secrets) &&
+              client.secrets.length >= 1 &&
+              client.secrets.length <= 2
+          )
+        ).toEqual(clients.map(() => true))
+
+        expect(clients).toEqual(
+          clients.map((client) => ({
+            clientName: expect.any(String),
+            clientId: expect.stringMatching(/^[\w+]+$/),
+            tenantServiceName: DEFAULT_TENANT_SERVICE_NAME,
+            secrets: Array.from({ length: client.secrets.length }, () =>
+              expectedSecretMatcher(client.clientId)
+            )
+          }))
+        )
       }
     )
   })

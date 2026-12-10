@@ -66,9 +66,10 @@ export class BaseAPI {
    * @param {string} endpoint - API endpoint
    * @param {Object} [headers={}] - Additional headers
    * @param {boolean} [returnsNoContent=false] - When true, do not parse the body and return json as undefined
+   * @param {number} [timeout=null] - Timeout in milliseconds as an optional override for the default timeout values
    * @returns {Promise<JsonResponse>}
    */
-  async get(endpoint, headers = {}, returnsNoContent = false) {
+  async get(endpoint, headers = {}, returnsNoContent = false, timeout = null) {
     const url = `${this.baseUrl}${endpoint}`
     const requestHeaders = { ...this.defaultHeaders, ...headers }
 
@@ -81,10 +82,17 @@ export class BaseAPI {
       this.usingProxy
     )
 
+    const timeoutOverrides = {}
+    if (timeout) {
+      timeoutOverrides.headersTimeout = timeout
+      timeoutOverrides.bodyTimeout = timeout
+    }
+
     const response = await request(url, {
       method: 'GET',
       headers: requestHeaders,
-      dispatcher: this.agent
+      dispatcher: this.agent,
+      ...timeoutOverrides
     })
 
     let json
@@ -113,9 +121,15 @@ export class BaseAPI {
    * @param {string} endpoint - API endpoint
    * @param {Object} [headers={}] - Additional headers
    * @param {boolean} [returnsNoContent=false] - When true, do not read the body and return body as undefined
+   * @param {number} [timeout=null] - Timeout in milliseconds as an optional override for the default timeout values
    * @returns {Promise<TextResponse>}
    */
-  async getText(endpoint, headers = {}, returnsNoContent = false) {
+  async getText(
+    endpoint,
+    headers = {},
+    returnsNoContent = false,
+    timeout = null
+  ) {
     const url = `${this.baseUrl}${endpoint}`
     const requestHeaders = { ...this.defaultHeaders, ...headers }
 
@@ -127,10 +141,17 @@ export class BaseAPI {
       this.usingProxy
     )
 
+    const timeoutOverrides = {}
+    if (timeout) {
+      timeoutOverrides.headersTimeout = timeout
+      timeoutOverrides.bodyTimeout = timeout
+    }
+
     const response = await request(url, {
       method: 'GET',
       headers: requestHeaders,
-      dispatcher: this.agent
+      dispatcher: this.agent,
+      ...timeoutOverrides
     })
 
     let body
@@ -160,9 +181,16 @@ export class BaseAPI {
    * @param {string} data - Request body data
    * @param {Object} [headers={}] - Additional headers
    * @param {boolean} [returnsNoContent=false] - When true, do not parse the body and return json as undefined
+   * @param {number} [timeout=null] - Timeout in milliseconds as an optional override for the default timeout values
    * @returns {Promise<JsonResponse>}
    */
-  async post(endpoint, data, headers = {}, returnsNoContent = false) {
+  async post(
+    endpoint,
+    data,
+    headers = {},
+    returnsNoContent = false,
+    timeout = null
+  ) {
     const url = `${this.baseUrl}${endpoint}`
     const instanceHeaders = { ...this.defaultHeaders, ...headers }
 
@@ -176,11 +204,18 @@ export class BaseAPI {
       data
     )
 
+    const timeoutOverrides = {}
+    if (timeout) {
+      timeoutOverrides.headersTimeout = timeout
+      timeoutOverrides.bodyTimeout = timeout
+    }
+
     const response = await request(url, {
       method: 'POST',
       headers: instanceHeaders,
       body: data,
-      dispatcher: this.agent
+      dispatcher: this.agent,
+      ...timeoutOverrides
     })
 
     let json
@@ -210,9 +245,16 @@ export class BaseAPI {
    * @param {string} data - Request body data
    * @param {Object} [headers={}] - Additional headers
    * @param {boolean} [returnsNoContent=false] - When true, do not parse the body and return json as undefined
+   * @param {number} [timeout=null] - Timeout in milliseconds as an optional override for the default timeout values
    * @returns {Promise<JsonResponse>}
    */
-  async put(endpoint, data, headers = {}, returnsNoContent = false) {
+  async put(
+    endpoint,
+    data,
+    headers = {},
+    returnsNoContent = false,
+    timeout = null
+  ) {
     const url = `${this.baseUrl}${endpoint}`
     const instanceHeaders = { ...this.defaultHeaders, ...headers }
     instanceHeaders['Content-Type'] = 'application/json'
@@ -227,11 +269,18 @@ export class BaseAPI {
       data
     )
 
+    const timeoutOverrides = {}
+    if (timeout) {
+      timeoutOverrides.headersTimeout = timeout
+      timeoutOverrides.bodyTimeout = timeout
+    }
+
     const response = await request(url, {
       method: 'PUT',
       headers: instanceHeaders,
       body: data,
-      dispatcher: this.agent
+      dispatcher: this.agent,
+      ...timeoutOverrides
     })
 
     let json
@@ -261,9 +310,16 @@ export class BaseAPI {
    * @param {string} data - Request body data
    * @param {Object} [headers={}] - Additional headers
    * @param {boolean} [returnsNoContent=false] - When true, do not parse the body and return json as undefined
+   * @param {number} [timeout=null] - Timeout in milliseconds as an optional override for the default timeout values
    * @returns {Promise<JsonResponse>}
    */
-  async patch(endpoint, data, headers = {}, returnsNoContent = false) {
+  async patch(
+    endpoint,
+    data,
+    headers = {},
+    returnsNoContent = false,
+    timeout = null
+  ) {
     const url = `${this.baseUrl}${endpoint}`
     const instanceHeaders = { ...this.defaultHeaders, ...headers }
     instanceHeaders['Content-Type'] = 'application/json'
@@ -278,11 +334,18 @@ export class BaseAPI {
       data
     )
 
+    const timeoutOverrides = {}
+    if (timeout) {
+      timeoutOverrides.headersTimeout = timeout
+      timeoutOverrides.bodyTimeout = timeout
+    }
+
     const response = await request(url, {
       method: 'PATCH',
       headers: instanceHeaders,
       body: data,
-      dispatcher: this.agent
+      dispatcher: this.agent,
+      ...timeoutOverrides
     })
 
     let json
@@ -310,9 +373,15 @@ export class BaseAPI {
    * @param {string} endpoint - API endpoint
    * @param {Object} [headers={}] - Additional headers
    * @param {boolean} [returnsNoContent=false] - When true, do not parse the body and return json as undefined
+   * @param {number} [timeout=null] - Timeout in milliseconds as an optional override for the default timeout values
    * @returns {Promise<JsonResponse>}
    */
-  async delete(endpoint, headers = {}, returnsNoContent = false) {
+  async delete(
+    endpoint,
+    headers = {},
+    returnsNoContent = false,
+    timeout = null
+  ) {
     const url = `${this.baseUrl}${endpoint}`
     const requestHeaders = { ...this.defaultHeaders, ...headers }
 
@@ -325,10 +394,17 @@ export class BaseAPI {
       this.usingProxy
     )
 
+    const timeoutOverrides = {}
+    if (timeout) {
+      timeoutOverrides.headersTimeout = timeout
+      timeoutOverrides.bodyTimeout = timeout
+    }
+
     const response = await request(url, {
       method: 'DELETE',
       headers: requestHeaders,
-      dispatcher: this.agent
+      dispatcher: this.agent,
+      ...timeoutOverrides
     })
 
     let json

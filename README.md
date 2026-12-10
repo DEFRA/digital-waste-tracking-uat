@@ -202,6 +202,8 @@ You can check the progress of the build under the actions section of this reposi
 
 The results of the test run are made available in the portal.
 
+Client-sync smoke tests for perf, ext-test, and production are `npm run test:uat:client-sync-smoke`. Those tests do not call sync. A sync times out in those environments because they have a lot of users. `CLIENT_SYNC_SMOKE_CLIENT_NAME` is optional in perf and ext-test and mandatory in production. Set it only in those environments. The script redacts client secrets in the Allure report. See `test/README.md`.
+
 ## Requirements of CDP Environment Tests
 
 1. Your service builds as a docker container using the `.github/workflows/publish.yml`

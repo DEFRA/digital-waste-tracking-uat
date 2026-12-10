@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from '@jest/globals'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
-import { expectedClientWithSecrets } from '~/test/support/helpers/client-sync.js'
+import {
+  deleteCreatedClient,
+  expectedClientWithSecrets
+} from '~/test/support/helpers/client-sync.js'
 import { DEFAULT_TENANT_SERVICE_NAME } from '~/test/apis/wasteMovementClientSyncApi.js'
 
 describe('Replace a client secret in DWT Client Sync Service', () => {
@@ -13,26 +16,24 @@ describe('Replace a client secret in DWT Client Sync Service', () => {
 
   afterEach(async () => {
     if (createdClientId) {
-      await globalThis.apis.wasteMovementClientSyncAPI.deleteClient(
-        createdClientId,
-        true
-      )
+      await deleteCreatedClient(createdClientId)
     }
   })
 
   describe('Valid secret replacement', () => {
     it(
       'should replace the only secret, leave one secret metadata entry, and reject the old secret' +
-        ' @allure.label.tag:DWTSPI-527',
+        ' @allure.label.tag:DWTSPI-527 @client-sync-smoke',
       async () => {
-        const clientName = `UAT_Replace_${Date.now()}`
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            clientName
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Replace_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)
         createdClientId = created.clientId
+        const clientName = created.clientName
         const originalSecret = created.clientSecret
 
         const { statusCode: beforeReplaceGetStatus, json: beforeReplace } =
@@ -74,17 +75,6 @@ describe('Replace a client secret in DWT Client Sync Service', () => {
           )
         expect(getStatus).toBe(200)
         expect(client).toEqual(expectedClient)
-
-        const { statusCode: syncStatus } =
-          await globalThis.apis.wasteMovementClientSyncAPI.syncClients()
-        expect(syncStatus).toBe(200)
-
-        const { statusCode: getAfterSyncStatus, json: clientAfterSync } =
-          await globalThis.apis.wasteMovementClientSyncAPI.getClient(
-            createdClientId
-          )
-        expect(getAfterSyncStatus).toBe(200)
-        expect(clientAfterSync).toEqual(expectedClient)
 
         const { statusCode: newAuthStatus } =
           await globalThis.apis.cognitoOAuthApi.authenticate(
@@ -176,7 +166,8 @@ describe('Replace a client secret in DWT Client Sync Service', () => {
       async () => {
         const { statusCode: createStatus, json: created } =
           await globalThis.apis.wasteMovementClientSyncAPI.createClient(
-            `UAT_Replace_BadTenant_${Date.now()}`
+            globalThis.testConfig.clientSyncSmokeClientName ??
+              `UAT_Replace_BadTenant_${Date.now()}`
           )
 
         expect(createStatus).toBe(200)

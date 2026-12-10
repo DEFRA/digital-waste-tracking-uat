@@ -37,7 +37,7 @@ describe('Waste Movement API', () => {
 - `globalThis.apis.wasteMovementExternalAPI` - Waste Movement API
 - `globalThis.apis.wasteOrganisationBackendAPI` - Organisation backend API (includes `createOrUpdateOrganisation`)
 - `globalThis.apis.wasteMovementBackendAPI` - Waste Movement Backend API
-- `globalThis.apis.wasteMovementClientSyncAPI` - DWT client-sync API (`getClients`, `getClient`, `syncClients`)
+- `globalThis.apis.wasteMovementClientSyncAPI` - DWT client-sync API (`getClients`, `getClient`, `createClient`, `deleteClient`, `rotateClientSecret`, `purgeClientSecret`, `replaceClientSecret`, `syncClients`)
 - `globalThis.apis.cognitoOAuthApi` - OAuth2 Authentication API
 
 ### Key Benefits
@@ -148,7 +148,7 @@ The test framework uses an API factory pattern. Each test gets a new set of API 
 - `globalThis.apis.wasteMovementExternalAPI` - Waste Movement API for managing waste movements
 - `globalThis.apis.wasteOrganisationBackendAPI` - Organisation backend API
 - `globalThis.apis.wasteMovementBackendAPI` - Waste Movement Backend API
-- `globalThis.apis.wasteMovementClientSyncAPI` - DWT client-sync API (`getClients`, `getClient`, `syncClients`)
+- `globalThis.apis.wasteMovementClientSyncAPI` - DWT client-sync API (`getClients`, `getClient`, `createClient`, `deleteClient`, `rotateClientSecret`, `purgeClientSecret`, `replaceClientSecret`, `syncClients`)
 - `globalThis.apis.cognitoOAuthApi` - OAuth2 Authentication API for client credentials flow
 
 ### API Factory Implementation
@@ -245,13 +245,25 @@ Tests are organized into logical groups:
 - `npm run test:uat:phase-parity` - Phase parity tests (left out of `test:uat`)
 - `npm run test:uat:beta-3` - The beta-3 POST suite, based on the beta-2 scenario pack. Use the standard test credentials and an environment with beta-3 enabled. For shared Compose, start the gateway with `API_VERSIONS_ENABLED=beta-1,beta-2,beta-3`. This profile creates synthetic records through beta-3.
 - `npm run test:smoke` - Tests tagged `@smoke`
-- `npm run test:prod-smoke` - Tests tagged `@prod-smoke` (A small subset of tests to run after production releases)
+- `npm run test:prod-smoke` - Tests tagged `@prod-smoke` (A small subset of tests to run after production releases). Sets `REDACT_SENSITIVE_ALLURE_HEADERS` so Allure hides `authorization`, `x-dwt-client-id`, and `x-api-key` headers, and `access_token`, `clientSecret`, `client_secret`, `refresh_token`, and `id_token` in bodies. Bearer `Authorization` values are always hidden
+- `npm run test:uat:client-sync` - Client-sync specs, one at a time (`--runInBand`). Sync refreshes every cached client. Those calls live in `test/specs/ClientSync/sync-clients.test.js`
+- `npm run test:uat:client-sync-smoke` - Client-sync tests tagged `@client-sync-smoke`, one at a time (`--runInBand`). For perf, ext-test, and production, where a sync times out because those environments have a lot of users. These tests do not call sync. See [Client-sync smoke tests](#client-sync-smoke-tests)
 - `npm run test:zap-gate` - ZAP gate only (`PROXY_MODE=off`, with `API_CODE` and `ORGANISATION_ID` set so setup skips organisation creation; requires scan artefacts)
 - `jest` - Run Jest directly without report scripts
 - `jest --testPathPattern=test/specs/Authentication/` - Run specific test directories
 - `jest --testNamePattern="should authenticate successfully"` - Run tests matching a pattern
 
 The beta-2 and beta-3 packs are maintained separately. When fixing a scenario or fixture that applies to both versions, check the corresponding file in the other pack and update it where the contracts still agree.
+
+### Client-sync smoke tests
+
+`npm run test:uat:client-sync-smoke` is for perf, ext-test, and production. Those environments have a lot of users, so a sync call times out. It runs every ClientSync test whose name contains `@client-sync-smoke`. The tagged cases create a client and authenticate, delete a client, list every client and check its field names and formats, rotate a secret, replace a secret, and purge the oldest secret. None of them call sync.
+
+`CLIENT_SYNC_SMOKE_CLIENT_NAME` is optional in perf and ext-test, and mandatory in production. Set it only in those environments, and only when running `npm run test:uat:client-sync-smoke`. Leave it unset for `npm run test:uat:client-sync`. The name must match `^[\w.-]+$` and be at most 128 characters. When it is unset, each test passes the generated name to `createClient`. When it is set, specs that create a client pass this name instead. Tests that send an invalid name, or a second name that differs only by case, still pass the name written in the test.
+
+The smoke script runs one test at a time. With the fixed name set, overlapping creates would both ask for that name and one would receive 409. A run that stops before delete leaves that name in place; the next create then returns 409 until that client is deleted by hand. `afterEach` deletes a client the test still holds and expects 204.
+
+The script sets `REDACT_SENSITIVE_ALLURE_HEADERS`, the same flag as `test:prod-smoke`. Allure then hides `authorization`, `x-dwt-client-id`, and `x-api-key` headers, and `access_token`, `clientSecret`, `client_secret`, `refresh_token`, and `id_token` in bodies. Redaction applies to Allure attachments when `API_LOGGING=true`.
 
 **Source env and open Allure report:**
 
