@@ -30,16 +30,9 @@ describe('Get all clients from DWT Client Sync Service', () => {
         // Cognito may retain a second secret after rotation on shared clients
         expect(primaryClient.secrets.length).toBeGreaterThanOrEqual(1)
         expect(primaryClient.secrets.length).toBeLessThanOrEqual(2)
-        const primarySecretMatcher = {
-          createdAt: expect.stringMatching(
-            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}\+00:00$/
-          ),
-          id: expect.stringMatching(
-            new RegExp(
-              `^${globalThis.testConfig.cognitoClientId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}--\\d+$`
-            )
-          )
-        }
+        const primarySecretMatcher = expectedSecretMatcher(
+          globalThis.testConfig.cognitoClientId
+        )
         expect(primaryClient).toEqual({
           clientName: globalThis.testConfig.cognitoClientName,
           clientId: globalThis.testConfig.cognitoClientId,
@@ -55,16 +48,9 @@ describe('Get all clients from DWT Client Sync Service', () => {
         )
         expect(secondaryClient.secrets.length).toBeGreaterThanOrEqual(1)
         expect(secondaryClient.secrets.length).toBeLessThanOrEqual(2)
-        const secondarySecretMatcher = {
-          createdAt: expect.stringMatching(
-            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}\+00:00$/
-          ),
-          id: expect.stringMatching(
-            new RegExp(
-              `^${globalThis.testConfig.cognitoClientId2.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}--\\d+$`
-            )
-          )
-        }
+        const secondarySecretMatcher = expectedSecretMatcher(
+          globalThis.testConfig.cognitoClientId2
+        )
         expect(secondaryClient).toEqual({
           clientName: globalThis.testConfig.cognitoClientName2,
           clientId: globalThis.testConfig.cognitoClientId2,

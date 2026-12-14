@@ -1,7 +1,10 @@
 import { expect } from '@jest/globals'
 import { DEFAULT_TENANT_SERVICE_NAME } from '~/test/apis/wasteMovementClientSyncApi.js'
 
-const CREATED_AT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}\+00:00$/
+// Fractional seconds are optional. Some Cognito secrets omit them
+// (2026-07-03T09:08:58+00:00); others include up to six digits.
+const CREATED_AT_PATTERN =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?\+00:00$/
 
 /**
  * Matcher for one cached secret metadata entry (id and createdAt only).
