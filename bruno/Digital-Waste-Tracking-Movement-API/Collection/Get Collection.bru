@@ -1,0 +1,31 @@
+meta {
+  name: Get Collection
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  if (res.getStatus() === 200 && bru.getVar('collectionRevision') == null) {
+    bru.setVar('collectionRevision', res.getBody().meta.revision);
+  }
+}
+
+tests {
+  test('Get Collection', function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.data).to.deep.equal(bru.getVar('expectedCollection'));
+    expect(body.meta.revision).to.be.a('number');
+    expect(Number.isNaN(Date.parse(body.meta.updatedAt))).to.equal(false);
+  });
+}
+
+docs {
+  Check that GET returns the whole submitted Collection and its revision and timestamp.
+}

@@ -1,11 +1,11 @@
 meta {
-  name: 05 - Update without a reason
+  name: Update Collection - Missing x-reason
   type: http
-  seq: 5
+  seq: 4
 }
 
 put {
-  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: json
   auth: inherit
 }
@@ -13,7 +13,7 @@ put {
 body:json {
   {
     "carrier": {
-      "organisationName": "Carrier Demo Ltd",
+      "organisationName": "Test Carrier Ltd",
       "registrationNumber": "CBDU123456",
       "meansOfTransport": "ROAD",
       "vehicleRegistration": "AB12 CDE",
@@ -26,7 +26,7 @@ body:json {
         "postcode": "TE1 4CR"
       }
     },
-    "collectionDateTime": "{{dwtc357DemoCollectionDateTime}}",
+    "collectionDateTime": "{{collectionDateTime}}",
     "collectionSite": {
       "address": {
         "fullAddress": "10 Industrial Way, Test City",
@@ -38,19 +38,12 @@ body:json {
       }
     },
     "isDutyOfCareConfirmed": true,
-    "specialHandlingRequirements": "QA demo: keep containers upright"
-  }
-}
-
-script:pre-request {
-  const movementId = bru.getVar('dwtc357DemoMovementId');
-  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
-    throw new Error('First send 01 - Create a demo Movement.');
+    "specialHandlingRequirements": "Keep containers upright"
   }
 }
 
 tests {
-  test('Update without a reason', function () {
+  test('Update Collection - Missing x-reason', function () {
     expect(res.getStatus()).to.equal(400);
     const pointers = res.getBody().errors.map(error => error.pointer);
     expect(pointers).to.include.members(["/x-reason"]);

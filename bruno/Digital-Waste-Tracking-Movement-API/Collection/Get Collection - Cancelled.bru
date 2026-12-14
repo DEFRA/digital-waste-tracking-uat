@@ -1,0 +1,24 @@
+meta {
+  name: Get Collection - Cancelled
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: none
+  auth: inherit
+}
+
+tests {
+  test('Get Collection - Cancelled', function () {
+    expect(res.getStatus()).to.equal(404);
+    const error = res.getBody();
+    expect(error.detail).to.equal('No Collection has been recorded for Movement ' + bru.getVar('movementId'));
+    expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/i);
+  });
+}
+
+docs {
+  A cancelled Collection returns 404.
+}

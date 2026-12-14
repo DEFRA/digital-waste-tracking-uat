@@ -1,20 +1,16 @@
 meta {
-  name: 10 - Get as another organisation
+  name: Get Collection - Other Organisation
   type: http
-  seq: 10
+  seq: 9
 }
 
 get {
-  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: none
   auth: inherit
 }
 
 script:pre-request {
-  const movementId = bru.getVar('dwtc357DemoMovementId');
-  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
-    throw new Error('First send 01 - Create a demo Movement.');
-  }
   const otherOrganisationId = bru.getEnvVar('otherOrganisationId');
   if (!otherOrganisationId || otherOrganisationId === bru.getEnvVar('organisationId')) {
     throw new Error('Set otherOrganisationId to a different approved organisation for this environment.');
@@ -23,9 +19,9 @@ script:pre-request {
 }
 
 tests {
-  test('Get as another organisation', function () {
+  test('Get Collection - Other Organisation', function () {
     expect(res.getStatus()).to.equal(404);
-    expect(res.getBody().detail).to.equal('Movement ID not recognised: ' + bru.getVar('dwtc357DemoMovementId'));
+    expect(res.getBody().detail).to.equal('Movement ID not recognised: ' + bru.getVar('movementId'));
   });
 }
 

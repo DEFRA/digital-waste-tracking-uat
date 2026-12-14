@@ -1,0 +1,27 @@
+meta {
+  name: Cancel Collection
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: none
+  auth: inherit
+}
+
+headers {
+  x-reason: %"Scheduled Collection cancelled."
+}
+
+tests {
+  test('Cancel Collection', function () {
+    expect(res.getStatus()).to.equal(204);
+    expect(res.getHeader('x-request-id')).to.be.a('string').and.not.empty;
+    expect([null, undefined, '']).to.include(res.getBody());
+  });
+}
+
+docs {
+  A valid cancellation returns 204 with no response body.
+}

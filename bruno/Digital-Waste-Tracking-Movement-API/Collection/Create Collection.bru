@@ -1,11 +1,11 @@
 meta {
-  name: 03 - Record the Collection
+  name: Create Collection
   type: http
-  seq: 3
+  seq: 2
 }
 
 post {
-  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: json
   auth: inherit
 }
@@ -13,7 +13,7 @@ post {
 body:json {
   {
     "carrier": {
-      "organisationName": "Carrier Demo Ltd",
+      "organisationName": "Test Carrier Ltd",
       "registrationNumber": "CBDU123456",
       "meansOfTransport": "ROAD",
       "vehicleRegistration": "AB12 CDE",
@@ -26,7 +26,7 @@ body:json {
         "postcode": "TE1 4CR"
       }
     },
-    "collectionDateTime": "{{dwtc357DemoCollectionDateTime}}",
+    "collectionDateTime": "{{collectionDateTime}}",
     "collectionSite": {
       "address": {
         "fullAddress": "10 Industrial Way, Test City",
@@ -41,26 +41,19 @@ body:json {
   }
 }
 
-script:pre-request {
-  const movementId = bru.getVar('dwtc357DemoMovementId');
-  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
-    throw new Error('First send 01 - Create a demo Movement.');
-  }
-}
-
 script:post-response {
   if (res.getStatus() === 201) {
     const payload = req.getBody();
-    bru.setVar('dwtc357ExpectedCollection', typeof payload === 'string' ? JSON.parse(payload) : payload);
+    bru.setVar('expectedCollection', typeof payload === 'string' ? JSON.parse(payload) : payload);
   }
 }
 
 tests {
-  test('Record the Collection', function () {
+  test('Create Collection', function () {
     expect(res.getStatus()).to.equal(201);
   });
 }
 
 docs {
-  Record a Collection against the Movement created in step 01.
+  Records a Collection against the Movement ID saved by Create Movement.
 }

@@ -1,23 +1,23 @@
 meta {
-  name: 08 - Correct the Collection
+  name: Update Collection
   type: http
-  seq: 8
+  seq: 7
 }
 
 put {
-  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: json
   auth: inherit
 }
 
 headers {
-  x-reason: %"QA demo: carrier details corrected."
+  x-reason: %"Carrier details corrected."
 }
 
 body:json {
   {
     "carrier": {
-      "organisationName": "Carrier Demo Ltd",
+      "organisationName": "Test Carrier Ltd",
       "registrationNumber": "CBDU123456",
       "meansOfTransport": "ROAD",
       "vehicleRegistration": "AB12 CDE",
@@ -30,7 +30,7 @@ body:json {
         "postcode": "TE1 4CR"
       }
     },
-    "collectionDateTime": "{{dwtc357DemoCollectionDateTime}}",
+    "collectionDateTime": "{{collectionDateTime}}",
     "collectionSite": {
       "address": {
         "fullAddress": "10 Industrial Way, Test City",
@@ -42,29 +42,25 @@ body:json {
       }
     },
     "isDutyOfCareConfirmed": true,
-    "specialHandlingRequirements": "QA demo: keep containers upright"
+    "specialHandlingRequirements": "Keep containers upright"
   }
 }
 
 script:pre-request {
-  const movementId = bru.getVar('dwtc357DemoMovementId');
-  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
-    throw new Error('First send 01 - Create a demo Movement.');
-  }
-  if (!Number.isInteger(bru.getVar('dwtc357DemoRevision'))) {
-    throw new Error('Send 03 - Record the Collection and 04 - Get the original Collection before correcting it.');
+  if (!Number.isInteger(bru.getVar('collectionRevision'))) {
+    throw new Error('Send Create Collection and Get Collection before updating it.');
   }
 }
 
 script:post-response {
   if (res.getStatus() === 200) {
     const payload = req.getBody();
-    bru.setVar('dwtc357ExpectedCollection', typeof payload === 'string' ? JSON.parse(payload) : payload);
+    bru.setVar('expectedCollection', typeof payload === 'string' ? JSON.parse(payload) : payload);
   }
 }
 
 tests {
-  test('Correct the Collection', function () {
+  test('Update Collection', function () {
     expect(res.getStatus()).to.equal(200);
     expect(res.getBody()).to.deep.equal({ data: null, validation: { warnings: [] } });
   });

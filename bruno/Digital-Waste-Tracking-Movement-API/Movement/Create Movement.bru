@@ -1,5 +1,5 @@
 meta {
-  name: 01 - Create a demo Movement
+  name: Create Movement
   type: http
   seq: 1
 }
@@ -15,7 +15,7 @@ body:json {
     "producer": {
       "wasteSource": "HOUSEHOLD"
     },
-    "collectionDateTime": "{{dwtc357DemoCollectionDateTime}}",
+    "collectionDateTime": "{{collectionDateTime}}",
     "collectionSite": {
       "address": {
         "fullAddress": "10 Industrial Way, Test City",
@@ -28,7 +28,7 @@ body:json {
     },
     "intendedCarriers": [
       {
-        "organisationName": "Carrier Demo Ltd",
+        "organisationName": "Test Carrier Ltd",
         "registrationNumber": "CBDU123456",
         "meansOfTransport": "ROAD",
         "vehicleRegistration": "AB12 CDE",
@@ -86,29 +86,29 @@ body:json {
 }
 
 script:pre-request {
-  bru.setVar('dwtc357DemoMovementId', '');
-  bru.deleteVar('dwtc357DemoBaseUrl');
-  bru.setVar('dwtc357ExpectedCollection', null);
-  bru.setVar('dwtc357DemoRevision', null);
+  bru.setVar('movementId', '');
+  bru.deleteVar('movementBaseUrl');
+  bru.setVar('expectedCollection', null);
+  bru.setVar('collectionRevision', null);
   const plannedCollection = new Date();
   plannedCollection.setUTCDate(plannedCollection.getUTCDate() + 1);
-  bru.setVar('dwtc357DemoCollectionDateTime', plannedCollection.toISOString());
+  bru.setVar('collectionDateTime', plannedCollection.toISOString());
 }
 
 script:post-response {
   if (res.getStatus() === 201) {
-    bru.setVar('dwtc357DemoMovementId', res.getBody().data.movementId);
-    bru.setVar('dwtc357DemoBaseUrl', bru.getEnvVar('baseUrl'));
+    bru.setVar('movementId', res.getBody().data.movementId);
+    bru.setVar('movementBaseUrl', bru.getEnvVar('baseUrl'));
   }
 }
 
 tests {
-  test('Create a demo Movement', function () {
+  test('Create Movement', function () {
     expect(res.getStatus()).to.equal(201);
     expect(res.getBody().data.movementId).to.match(/^[A-Z0-9]{8,9}$/);
   });
 }
 
 docs {
-  Start every demo here. Generates the collection date, clears the previous run's variables, and saves the new Movement ID on success.
+  Creates a fresh Movement, generates the Collection date and saves the Movement ID for the Collection requests.
 }

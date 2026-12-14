@@ -1,0 +1,19 @@
+meta {
+  name: Collection
+  seq: 3
+}
+
+auth {
+  mode: inherit
+}
+
+script:pre-request {
+  const movementId = bru.getVar('movementId');
+  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '') || bru.getVar('movementBaseUrl') !== bru.getEnvVar('baseUrl')) {
+    throw new Error('Send Movement > Create Movement with this environment selected before continuing.');
+  }
+}
+
+docs {
+  Send Movement > Create Movement before running the Collection requests in folder order. The Other Organisation and Unknown Movement ID scenarios use environment fixtures.
+}

@@ -1,11 +1,11 @@
 meta {
-  name: 13 - Cancel with an invalid reason
+  name: Cancel Collection - Invalid x-reason
   type: http
-  seq: 13
+  seq: 12
 }
 
 delete {
-  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: none
   auth: inherit
 }
@@ -14,15 +14,8 @@ headers {
   x-reason: Plain text without display-string encoding
 }
 
-script:pre-request {
-  const movementId = bru.getVar('dwtc357DemoMovementId');
-  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
-    throw new Error('First send 01 - Create a demo Movement.');
-  }
-}
-
 tests {
-  test('Cancel with an invalid reason', function () {
+  test('Cancel Collection - Invalid x-reason', function () {
     expect(res.getStatus()).to.equal(400);
     const pointers = res.getBody().errors.map(error => error.pointer);
     expect(pointers).to.include.members(["/x-reason"]);

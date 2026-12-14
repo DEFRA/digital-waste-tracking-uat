@@ -1,23 +1,23 @@
 meta {
-  name: 17 - Update after cancellation
+  name: Update Collection - Cancelled
   type: http
-  seq: 17
+  seq: 16
 }
 
 put {
-  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: json
   auth: inherit
 }
 
 headers {
-  x-reason: %"QA demo: carrier details corrected."
+  x-reason: %"Carrier details corrected."
 }
 
 body:json {
   {
     "carrier": {
-      "organisationName": "Carrier Demo Ltd",
+      "organisationName": "Test Carrier Ltd",
       "registrationNumber": "CBDU123456",
       "meansOfTransport": "ROAD",
       "vehicleRegistration": "AB12 CDE",
@@ -30,7 +30,7 @@ body:json {
         "postcode": "TE1 4CR"
       }
     },
-    "collectionDateTime": "{{dwtc357DemoCollectionDateTime}}",
+    "collectionDateTime": "{{collectionDateTime}}",
     "collectionSite": {
       "address": {
         "fullAddress": "10 Industrial Way, Test City",
@@ -42,22 +42,15 @@ body:json {
       }
     },
     "isDutyOfCareConfirmed": true,
-    "specialHandlingRequirements": "QA demo: keep containers upright"
-  }
-}
-
-script:pre-request {
-  const movementId = bru.getVar('dwtc357DemoMovementId');
-  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
-    throw new Error('First send 01 - Create a demo Movement.');
+    "specialHandlingRequirements": "Keep containers upright"
   }
 }
 
 tests {
-  test('Update after cancellation', function () {
+  test('Update Collection - Cancelled', function () {
     expect(res.getStatus()).to.equal(404);
     const error = res.getBody();
-    expect(error.detail).to.equal('No Collection has been recorded for Movement ' + bru.getVar('dwtc357DemoMovementId'));
+    expect(error.detail).to.equal('No Collection has been recorded for Movement ' + bru.getVar('movementId'));
     expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/i);
   });
 }

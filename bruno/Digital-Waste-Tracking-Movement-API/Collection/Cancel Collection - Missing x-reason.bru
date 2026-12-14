@@ -1,0 +1,23 @@
+meta {
+  name: Cancel Collection - Missing x-reason
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: none
+  auth: inherit
+}
+
+tests {
+  test('Cancel Collection - Missing x-reason', function () {
+    expect(res.getStatus()).to.equal(400);
+    const pointers = res.getBody().errors.map(error => error.pointer);
+    expect(pointers).to.include.members(["/x-reason"]);
+  });
+}
+
+docs {
+  A cancellation requires a reason. Run the bodyless DELETE with an empty reason header list.
+}

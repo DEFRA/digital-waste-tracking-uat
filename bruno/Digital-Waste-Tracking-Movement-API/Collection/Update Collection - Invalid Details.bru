@@ -1,17 +1,17 @@
 meta {
-  name: 06 - Update with invalid details
+  name: Update Collection - Invalid Details
   type: http
-  seq: 6
+  seq: 5
 }
 
 put {
-  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: json
   auth: inherit
 }
 
 headers {
-  x-reason: %"QA demo: carrier details corrected."
+  x-reason: %"Carrier details corrected."
 }
 
 body:json {
@@ -31,15 +31,8 @@ body:json {
   }
 }
 
-script:pre-request {
-  const movementId = bru.getVar('dwtc357DemoMovementId');
-  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
-    throw new Error('First send 01 - Create a demo Movement.');
-  }
-}
-
 tests {
-  test('Update with invalid details', function () {
+  test('Update Collection - Invalid Details', function () {
     expect(res.getStatus()).to.equal(400);
     const pointers = res.getBody().errors.map(error => error.pointer);
     expect(pointers).to.include.members(["/carrier","/collectionDateTime"]);
