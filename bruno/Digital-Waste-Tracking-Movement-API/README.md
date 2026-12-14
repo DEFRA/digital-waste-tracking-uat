@@ -32,11 +32,11 @@ CDP Developer API keys are intended for [manual testing](https://github.com/DEFR
 
 Send **01 → 03 → 04 → 08 → 09 → 15 → 16 → 17 → 18 → 19 → 20**. Start at **01** whenever you switch environments or repeat the journey.
 
-| Requests | Expected result |
-| --- | --- |
-| 01, 03, 04 | Create a Movement, record the Collection and read back its contents. |
-| 08, 09 | Correct the Collection with a reason and verify the new contents and revision. |
-| 15–18 | Cancel with `204`. Subsequent GET, PUT and repeat DELETE return `404`. |
-| 19, 20 | Record a replacement Collection and read it back. |
+| Requests   | Expected result                                                                |
+| ---------- | ------------------------------------------------------------------------------ |
+| 01, 03, 04 | Create a Movement, record the Collection and read back its contents.           |
+| 08, 09     | Correct the Collection with a reason and verify the new contents and revision. |
+| 15–18      | Cancel with `204`. Subsequent GET, PUT and repeat DELETE return `404`.         |
+| 19, 20     | Record a replacement Collection and read it back.                              |
 
 The remaining requests cover visibility for another organisation, an unknown Movement ID, an unrecorded Collection, and invalid updates and cancellations.
