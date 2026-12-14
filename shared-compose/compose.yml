@@ -135,8 +135,10 @@ services:
       - cdp-tenant
 
   # Local Cognito user pool for the external API, created by
-  # compose/floci/start.d/create-cognito-user-pool.sh. Point the UAT pack's
+  # floci/start.d/create-cognito-user-pool.sh. Point the UAT pack's
   # COGNITO_OAUTH_BASE_URL at http://localhost:3006/cognito-idp
+  # Also waste-movement-backend's events topic and the insights service's queue,
+  # created by floci/start.d/create-movement-events.sh
   floci:
     image: floci/floci:2.1.0-compat
     ports:
@@ -150,7 +152,7 @@ services:
       # Keep the pool and its signing key across restarts: the API caches the JWKS
       FLOCI_STORAGE_MODE: persistent
       FLOCI_STORAGE_PERSISTENT_PATH: /app/data
-      # The start script makes ~20 AWS CLI calls, which can take longer than
+      # The start scripts make ~30 AWS CLI calls, which can take longer than
       # Floci's 30-second default on a slow machine
       FLOCI_INIT_HOOKS_TIMEOUT_SECONDS: 90
     volumes:
@@ -158,12 +160,12 @@ services:
       - ./floci/start.d:/etc/floci/init/start.d:ro,Z
       - floci-data:/app/data
     healthcheck:
-      # Healthy once the start hook has created the pool (so its JWKS exists)
-      # and finished seeding its clients
+      # Healthy once the start hooks have created the pool (so its JWKS exists),
+      # finished seeding its clients and created the movement events topic
       test:
         [
           'CMD-SHELL',
-          'test -f /tmp/cognito-seeded && curl -fs http://localhost:4566/eu-west-2_LOCAL/.well-known/jwks.json'
+          'test -f /tmp/cognito-seeded && test -f /tmp/movement-events-created && curl -fs http://localhost:4566/eu-west-2_LOCAL/.well-known/jwks.json'
         ]
       interval: 5s
       timeout: 5s
