@@ -245,7 +245,7 @@ Tests are organized into logical groups:
 - `npm run test:uat:phase-parity` - Phase parity tests (left out of `test:uat`)
 - `npm run test:uat:beta-3` - The beta-3 POST suite, based on the beta-2 scenario pack. Use the standard test credentials and an environment with beta-3 enabled. For shared Compose, start the gateway with `API_VERSIONS_ENABLED=beta-1,beta-2,beta-3`. This profile creates synthetic records through beta-3.
 - `npm run test:smoke` - Tests tagged `@smoke`
-- `npm run test:prod-smoke` - Tests tagged `@prod-smoke` (A small subset of tests to run after production releases). Sets `REDACT_SENSITIVE_ALLURE_HEADERS` so Allure hides `authorization`, `x-dwt-client-id`, and `x-api-key` headers, and `access_token`, `clientSecret`, `client_secret`, `refresh_token`, and `id_token` in bodies. Bearer `Authorization` values are always hidden
+- `npm run test:prod-smoke` - Tests tagged `@prod-smoke` (A small subset of tests to run after production releases). Sets `REDACT_SENSITIVE_ALLURE_HEADERS` so Allure hides `authorization`, `x-dwt-client-id`, and `x-api-key` headers, and `access_token`, `clientSecret`, `client_secret`, `clientName`, `refresh_token`, and `id_token` in bodies. Bearer `Authorization` values are always hidden
 - `npm run test:uat:client-sync` - Client-sync specs, one at a time (`--runInBand`). Sync refreshes every cached client. Those calls live in `test/specs/ClientSync/sync-clients.test.js`
 - `npm run test:uat:client-sync-smoke` - Client-sync tests tagged `@client-sync-smoke`, one at a time (`--runInBand`). For perf, ext-test, and production, where a sync times out because those environments have a lot of users. These tests do not call sync. See [Client-sync smoke tests](#client-sync-smoke-tests)
 - `npm run test:zap-gate` - ZAP gate only (`PROXY_MODE=off`, with `API_CODE` and `ORGANISATION_ID` set so setup skips organisation creation; requires scan artefacts)
@@ -263,7 +263,7 @@ The beta-2 and beta-3 packs are maintained separately. When fixing a scenario or
 
 The smoke script runs one test at a time. With the fixed name set, overlapping creates would both ask for that name and one would receive 409. A run that stops before delete leaves that name in place; the next create then returns 409 until that client is deleted by hand. `afterEach` deletes a client the test still holds and expects 204.
 
-The script sets `REDACT_SENSITIVE_ALLURE_HEADERS`, the same flag as `test:prod-smoke`. Allure then hides `authorization`, `x-dwt-client-id`, and `x-api-key` headers, and `access_token`, `clientSecret`, `client_secret`, `refresh_token`, and `id_token` in bodies. Redaction applies to Allure attachments when `API_LOGGING=true`.
+The script sets `REDACT_SENSITIVE_ALLURE_HEADERS`, the same flag as `test:prod-smoke`. Allure then hides `authorization`, `x-dwt-client-id`, and `x-api-key` headers, and `access_token`, `clientSecret`, `client_secret`, `clientName`, `refresh_token`, and `id_token` in bodies. Redaction applies to Allure attachments when `API_LOGGING=true`.
 
 **Source env and open Allure report:**
 

@@ -10,6 +10,7 @@ const SENSITIVE_BODY_KEYS = new Set([
   'access_token',
   'clientsecret',
   'client_secret',
+  'clientname',
   'refresh_token',
   'id_token'
 ])
@@ -53,7 +54,7 @@ function sanitizeHeadersForAllure(headers) {
 
 /**
  * Whether a JSON property should be redacted in an Allure body.
- * Applies when production smoke runs set REDACT_SENSITIVE_ALLURE_HEADERS.
+ * Applies when REDACT_SENSITIVE_ALLURE_HEADERS is set.
  * @param {string} key - Property name
  * @returns {boolean}
  */
