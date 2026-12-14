@@ -1,9 +1,9 @@
 #!/bin/sh
 # Creates waste-movement-backend's events topic and the insights service's queue
-# on it, named as on CDP (DWT ADR 6) and with CDP's defaults: raw message
-# delivery, a 60-second visibility timeout, 20-second long polling, 14 days'
-# retention and a -deadletter queue (kept 10 days) that takes a message after 3
-# failed receives.
+# on it, named as on CDP (DWT ADR 6, with the underscores CDP requires) and
+# with CDP's defaults: raw message delivery, a 60-second visibility timeout,
+# 20-second long polling, 14 days' retention and a -deadletter queue (kept 10
+# days) that takes a message after 3 failed receives.
 #
 # Floci keeps these on the floci-data volume, so the settings are applied on
 # every start rather than only on creation: changing one here then reaches
@@ -13,8 +13,8 @@ set -e
 
 ACCOUNT=000000000000
 REGION=eu-west-2
-TOPIC=waste-movement-backend-events
-QUEUE=dwt-insights-service-movements
+TOPIC=waste_movement_backend_events
+QUEUE=dwt_insights_service_movements
 DLQ="$QUEUE-deadletter"
 
 TOPIC_ARN=$(aws sns create-topic --name "$TOPIC" --query TopicArn --output text)

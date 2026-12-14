@@ -112,18 +112,19 @@ Its tests run with `npm run test:fake-cdp`. They start their own Floci, so they 
 ## Movement events
 
 `floci/start.d/create-movement-events.sh` creates waste-movement-backend's
-`waste-movement-backend-events` topic, with the insights service's
-`dwt-insights-service-movements` queue subscribed to it, named as on CDP (DWT
-ADR 6). It uses CDP's defaults: raw message delivery, so the queue gets the
-message exactly as published, and a `-deadletter` queue that takes a message
-after 3 failed receives.
+`waste_movement_backend_events` topic, with the insights service's
+`dwt_insights_service_movements` queue subscribed to it, named as on CDP. The
+names follow DWT ADR 6, but with underscores, as CDP doesn't accept hyphens. It
+uses CDP's defaults: raw message delivery, so the queue gets the message exactly
+as published, and a `-deadletter` queue that takes a message after 3 failed
+receives.
 
 - Floci keeps them on the `floci-data` volume, messages included, so a message
   left on a queue is still there after a restart. `docker compose down -v`
   starts afresh.
 - Floci gives queue URLs on the Cognito hostname, because of `FLOCI_BASE_URL`.
   So give services the queue's URL on Floci (such as
-  `http://floci:4566/000000000000/dwt-insights-service-movements`) and Floci as
+  `http://floci:4566/000000000000/dwt_insights_service_movements`) and Floci as
   their AWS endpoint, rather than having them look the URL up.
 
 From your machine, Floci is at `http://localhost:3006`. Any credentials will do,
@@ -132,7 +133,7 @@ for example:
 ```sh
 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test aws sqs receive-message \
   --endpoint-url http://localhost:3006 --region eu-west-2 \
-  --queue-url http://localhost:3006/000000000000/dwt-insights-service-movements
+  --queue-url http://localhost:3006/000000000000/dwt_insights_service_movements
 ```
 
 ## Test organisations
