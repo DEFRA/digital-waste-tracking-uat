@@ -1,0 +1,45 @@
+auth {
+  mode: basic
+}
+
+auth:basic {
+  username: {{serviceAuthUsername}}
+  password: {{SERVICE_AUTH_PASSWORD}}
+}
+
+script:pre-request {
+  const env = bru.getEnvVar('env');
+  const baseUrl = bru.getEnvVar('baseUrl');
+  const url = bru.interpolate(req.getUrl());
+  const testBaseUrl = 'https://ephemeral-protected.api.test.cdp-int.defra.cloud/waste-movement-api';
+  const isLocal = env === 'local' && /^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/.test(baseUrl);
+  const isTest = env === 'test' && baseUrl === testBaseUrl;
+
+  if (!(isLocal || isTest) || !url.startsWith(baseUrl + '/')) {
+    throw new Error('Select the local Movement API or its CDP Test environment.');
+  }
+
+  if (isTest) {
+    const key = bru.getEnvVar('cdp-api-key');
+    if (!key) {
+      throw new Error('Set cdp-api-key in the Test environment Secrets tab.');
+    }
+    req.setHeader('x-api-key', key);
+    req.setHeader('Accept-Encoding', 'identity');
+  }
+
+  if (url !== baseUrl + '/health') {
+    const required = ['serviceAuthUsername', 'SERVICE_AUTH_PASSWORD', 'organisationId', 'clientId', 'clientName'];
+    const missing = required.filter(name => !bru.getEnvVar(name));
+    if (missing.length) {
+      throw new Error('Configure these Movement API environment values before sending the request. ' + missing.join(', '));
+    }
+    req.setHeader('x-dwt-organisation-id', bru.getEnvVar('organisationId'));
+    req.setHeader('x-dwt-client-id', bru.getEnvVar('clientId'));
+    req.setHeader('x-dwt-client-name', encodeURIComponent(bru.getEnvVar('clientName')));
+  }
+}
+
+docs {
+  This collection targets waste-movement-api directly. Use Health to check the target. Start the Collection lifecycle at 01 for a fresh synthetic Movement.
+}

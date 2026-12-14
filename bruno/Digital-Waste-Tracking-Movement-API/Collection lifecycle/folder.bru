@@ -1,0 +1,16 @@
+meta {
+  name: Collection lifecycle
+  seq: 2
+}
+
+script:pre-request {
+  const baseUrl = bru.getEnvVar('baseUrl');
+  const url = bru.interpolate(req.getUrl());
+  if (url !== baseUrl + '/beta-3/movements' && bru.getVar('dwtc357DemoBaseUrl') !== baseUrl) {
+    throw new Error('Send 01 - Create a demo Movement with this environment selected before continuing.');
+  }
+}
+
+docs {
+  Start at 01. For the walk-through, send 01, 03, 04, 08, 09, 15, 16, 17, 18, 19 and 20. Send all 20 in order for the negative cases too. In Test, requests 10 and 11 need a second approved test organisation and a known unissued Movement ID.
+}

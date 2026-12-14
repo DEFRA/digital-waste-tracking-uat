@@ -1,0 +1,35 @@
+meta {
+  name: 18 - Cancel again
+  type: http
+  seq: 18
+}
+
+delete {
+  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  body: none
+  auth: inherit
+}
+
+headers {
+  x-reason: %"QA demo: scheduled Collection cancelled."
+}
+
+script:pre-request {
+  const movementId = bru.getVar('dwtc357DemoMovementId');
+  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
+    throw new Error('First send 01 - Create a demo Movement.');
+  }
+}
+
+tests {
+  test('Cancel again', function () {
+    expect(res.getStatus()).to.equal(404);
+    const error = res.getBody();
+    expect(error.detail).to.equal('No Collection has been recorded for Movement ' + bru.getVar('dwtc357DemoMovementId'));
+    expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/i);
+  });
+}
+
+docs {
+  Repeating the cancellation produces the agreed 404. The original cancellation remains in the audit history.
+}

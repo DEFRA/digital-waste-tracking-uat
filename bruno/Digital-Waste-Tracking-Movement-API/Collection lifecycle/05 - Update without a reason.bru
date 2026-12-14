@@ -1,0 +1,62 @@
+meta {
+  name: 05 - Update without a reason
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "carrier": {
+      "organisationName": "Carrier Demo Ltd",
+      "registrationNumber": "CBDU123456",
+      "meansOfTransport": "ROAD",
+      "vehicleRegistration": "AB12 CDE",
+      "contactDetails": {
+        "emailAddress": "carrier@example.com",
+        "phoneNumber": "01234567890"
+      },
+      "address": {
+        "fullAddress": "4 Carrier Lane, Test City",
+        "postcode": "TE1 4CR"
+      }
+    },
+    "collectionDateTime": "{{dwtc357DemoCollectionDateTime}}",
+    "collectionSite": {
+      "address": {
+        "fullAddress": "10 Industrial Way, Test City",
+        "postcode": "TE1 2PQ"
+      },
+      "contactDetails": {
+        "emailAddress": "site@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "isDutyOfCareConfirmed": true,
+    "specialHandlingRequirements": "QA demo: keep containers upright"
+  }
+}
+
+script:pre-request {
+  const movementId = bru.getVar('dwtc357DemoMovementId');
+  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
+    throw new Error('First send 01 - Create a demo Movement.');
+  }
+}
+
+tests {
+  test('Update without a reason', function () {
+    expect(res.getStatus()).to.equal(400);
+    const pointers = res.getBody().errors.map(error => error.pointer);
+    expect(pointers).to.include.members(["/x-reason"]);
+  });
+}
+
+docs {
+  A valid replacement is rejected when the reason header is missing.
+}

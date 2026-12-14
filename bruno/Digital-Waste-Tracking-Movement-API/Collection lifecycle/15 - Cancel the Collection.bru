@@ -1,0 +1,34 @@
+meta {
+  name: 15 - Cancel the Collection
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  body: none
+  auth: inherit
+}
+
+headers {
+  x-reason: %"QA demo: scheduled Collection cancelled."
+}
+
+script:pre-request {
+  const movementId = bru.getVar('dwtc357DemoMovementId');
+  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
+    throw new Error('First send 01 - Create a demo Movement.');
+  }
+}
+
+tests {
+  test('Cancel the Collection', function () {
+    expect(res.getStatus()).to.equal(204);
+    expect(res.getHeader('x-request-id')).to.be.a('string').and.not.empty;
+    expect([null, undefined, '']).to.include(res.getBody());
+  });
+}
+
+docs {
+  A valid cancellation returns 204 with no response body.
+}

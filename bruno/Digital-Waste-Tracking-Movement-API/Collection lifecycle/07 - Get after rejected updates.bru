@@ -1,0 +1,31 @@
+meta {
+  name: 07 - Get after rejected updates
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const movementId = bru.getVar('dwtc357DemoMovementId');
+  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
+    throw new Error('First send 01 - Create a demo Movement.');
+  }
+}
+
+tests {
+  test('Get after rejected updates', function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.data).to.deep.equal(bru.getVar('dwtc357ExpectedCollection'));
+    expect(body.meta.revision).to.equal(bru.getVar('dwtc357DemoRevision'));
+  });
+}
+
+docs {
+  Rejected updates leave the original payload and revision intact.
+}

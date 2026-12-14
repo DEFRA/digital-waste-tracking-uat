@@ -1,0 +1,34 @@
+meta {
+  name: 10 - Get as another organisation
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const movementId = bru.getVar('dwtc357DemoMovementId');
+  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
+    throw new Error('First send 01 - Create a demo Movement.');
+  }
+  const otherOrganisationId = bru.getEnvVar('otherOrganisationId');
+  if (!otherOrganisationId || otherOrganisationId === bru.getEnvVar('organisationId')) {
+    throw new Error('Set otherOrganisationId to a different approved organisation for this environment.');
+  }
+  req.setHeader('x-dwt-organisation-id', otherOrganisationId);
+}
+
+tests {
+  test('Get as another organisation', function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().detail).to.equal('Movement ID not recognised: ' + bru.getVar('dwtc357DemoMovementId'));
+  });
+}
+
+docs {
+  The other organisation gets the generic not-recognised response. In Test, run this check with an approved second test organisation.
+}

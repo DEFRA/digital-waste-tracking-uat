@@ -1,0 +1,66 @@
+meta {
+  name: 03 - Record the Collection
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/beta-3/movements/{{dwtc357DemoMovementId}}/collection
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "carrier": {
+      "organisationName": "Carrier Demo Ltd",
+      "registrationNumber": "CBDU123456",
+      "meansOfTransport": "ROAD",
+      "vehicleRegistration": "AB12 CDE",
+      "contactDetails": {
+        "emailAddress": "carrier@example.com",
+        "phoneNumber": "01234567890"
+      },
+      "address": {
+        "fullAddress": "4 Carrier Lane, Test City",
+        "postcode": "TE1 4CR"
+      }
+    },
+    "collectionDateTime": "{{dwtc357DemoCollectionDateTime}}",
+    "collectionSite": {
+      "address": {
+        "fullAddress": "10 Industrial Way, Test City",
+        "postcode": "TE1 2PQ"
+      },
+      "contactDetails": {
+        "emailAddress": "site@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "isDutyOfCareConfirmed": true
+  }
+}
+
+script:pre-request {
+  const movementId = bru.getVar('dwtc357DemoMovementId');
+  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '')) {
+    throw new Error('First send 01 - Create a demo Movement.');
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    const payload = req.getBody();
+    bru.setVar('dwtc357ExpectedCollection', typeof payload === 'string' ? JSON.parse(payload) : payload);
+  }
+}
+
+tests {
+  test('Record the Collection', function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
+
+docs {
+  Record a Collection against the Movement created in step 01.
+}
