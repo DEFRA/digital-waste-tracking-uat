@@ -1,0 +1,39 @@
+meta {
+  name: Create Collection - Missing Carrier
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "collectionDateTime": "{{collectionDateTime}}",
+    "collectionSite": {
+      "address": {
+        "fullAddress": "10 Industrial Way, Test City",
+        "postcode": "TE1 2PQ"
+      },
+      "contactDetails": {
+        "emailAddress": "site@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "isDutyOfCareConfirmed": true
+  }
+}
+
+tests {
+  test('Create Collection - Missing Carrier', function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().errors.map(error => error.pointer)).to.include('/carrier');
+  });
+}
+
+docs {
+  The API rejects a Collection without a carrier. Run Get Collection - Not Recorded afterwards to verify that nothing was stored.
+}

@@ -1,13 +1,17 @@
 meta {
-  name: Update Collection - Missing x-reason
+  name: Update Collection - Cancelled
   type: http
-  seq: 4
+  seq: 3
 }
 
 put {
   url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: json
   auth: inherit
+}
+
+headers {
+  x-reason: %"Carrier details corrected."
 }
 
 body:json {
@@ -43,13 +47,14 @@ body:json {
 }
 
 tests {
-  test('Update Collection - Missing x-reason', function () {
-    expect(res.getStatus()).to.equal(400);
-    const pointers = res.getBody().errors.map(error => error.pointer);
-    expect(pointers).to.include.members(["/x-reason"]);
+  test('Update Collection - Cancelled', function () {
+    expect(res.getStatus()).to.equal(404);
+    const error = res.getBody();
+    expect(error.detail).to.equal('No Collection has been recorded for Movement ' + bru.getVar('movementId'));
+    expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/i);
   });
 }
 
 docs {
-  A valid replacement is rejected when the reason header is missing.
+  A cancelled Collection cannot be corrected. The agreed response is 404.
 }

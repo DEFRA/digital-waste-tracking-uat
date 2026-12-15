@@ -1,7 +1,7 @@
 meta {
-  name: Get Collection After Rejected Updates
+  name: Get Collection After Rejected Cancellations
   type: http
-  seq: 6
+  seq: 4
 }
 
 get {
@@ -11,14 +11,13 @@ get {
 }
 
 tests {
-  test('Get Collection After Rejected Updates', function () {
+  test('Get Collection After Rejected Cancellations', function () {
     expect(res.getStatus()).to.equal(200);
     const body = res.getBody();
     expect(body.data).to.deep.equal(bru.getVar('expectedCollection'));
-    expect(body.meta.revision).to.equal(bru.getVar('collectionRevision'));
   });
 }
 
 docs {
-  Rejected updates leave the original payload and revision intact.
+  The corrected Collection is still available after both rejected cancellations.
 }

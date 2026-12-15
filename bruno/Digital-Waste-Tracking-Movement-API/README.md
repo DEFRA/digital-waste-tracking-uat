@@ -1,34 +1,54 @@
 # Digital Waste Tracking Movement API
 
-This Bruno collection calls `waste-movement-api` directly. The **Movement** folder sets up a record for testing. The **Collection** folder covers recording, reading, correcting and cancelling a Collection, including the validation and access scenarios for [DWTC-357](https://eaflood.atlassian.net/browse/DWTC-357).
+This Bruno collection calls `waste-movement-api` directly. The **Movement** folder sets up a record for testing. Under **Collection**, each action has a folder for successful requests and a folder for rejected requests. The requests cover the validation and access scenarios for [DWTC-357](https://eaflood.atlassian.net/browse/DWTC-357).
 
 ## Run locally
 
 1. Start `waste-movement-api` and `waste-tracking-id-backend` using [shared Compose](../../shared-compose/README.md). Use a Movement API image that exposes the beta-3 Collection routes, such as `0.20.0`. From the repository root in a shell, run the command below. The Movement API is exposed on port `3007`.
 2. Open this directory as a collection in Bruno and select **1) local-environment**. It uses the disposable Compose credential and synthetic organisation and client fixtures.
-3. Run the requests in collection order as described below.
+3. Follow the request order below to run the full lifecycle.
 
 ```sh
 WASTE_MOVEMENT_API_VERSION=0.20.0 docker compose -f shared-compose/compose.yml up -d --wait waste-tracking-id-backend waste-movement-api
 ```
 
-Run the local collection from this directory with Bruno CLI.
+## Run manually in CDP
 
-```sh
-bru run Health.bru Movement Collection --env '1) local-environment' --bail
-```
-
-## Run manually in CDP Test
-
-1. Select **3) test-environment**. Confirm the deployed Movement API includes the beta-3 Collection routes.
-2. Add a **Test** CDP Developer API key under `cdp-api-key` and the approved Movement API Basic Auth password under `SERVICE_AUTH_PASSWORD` in the selected environment's **Secrets** tab. The username is `waste-movement-external-api`.
-3. Fill in `organisationId`, `clientId` and `clientName` with approved Test fixtures. Set `otherOrganisationId` to a second approved organisation for **Get Collection - Other Organisation** and `unissuedMovementId` to a known unissued ID for **Get Collection - Unknown Movement ID**.
-4. Run the requests in collection order as described below.
+1. Select Dev, Test, Perf-test or Ext-test. Confirm the deployed Movement API includes the beta-3 Collection routes.
+2. Add the selected environment's CDP Developer API key under `cdp-api-key` and the approved Movement API Basic Auth password under `SERVICE_AUTH_PASSWORD` in its **Secrets** tab. The username is `waste-movement-external-api`.
+3. Fill in `organisationId`, `clientId` and `clientName` with approved fixtures for that environment. Set `otherOrganisationId` to a second approved organisation for **Get Collection - Other Organisation** and `unissuedMovementId` to a known unissued ID for **Get Collection - Unknown Movement ID**.
+4. Follow the request order below in Bruno.
 
 CDP Developer API keys are intended for [manual testing](https://github.com/DEFRA/cdp-documentation/blob/main/how-to/developer-api-key.md). Keep real values in Bruno's Secrets tab.
 
 ## Request order
 
-1. Send **Health** and expect `200`.
-2. Send **Movement → Create Movement**. It verifies service authentication and stores a fresh Movement ID. Repeat this step whenever you switch environments or want a fresh record.
-3. Run the requests in **Collection** from top to bottom. Requests share the Movement ID and check the Collection before and after it is updated, cancelled and replaced.
+Send **Health** first to verify reachability. **Movement → Create Movement** verifies service authentication and stores a fresh Movement ID. Repeat it whenever you switch environments or want a fresh record.
+
+The lifecycle crosses action folders to verify changes to that record. For a manual run, use the paths below in order. For a local CLI run, use this command from the collection directory.
+
+```sh
+bru run --env '1) local-environment' --bail \
+  'Health.bru' \
+  'Movement/Create Movement.bru' \
+  'Collection/Create Collection/Collection Not Created/Create Collection - Missing Carrier.bru' \
+  'Collection/Retrieve Collection/Collection Not Retrieved/Get Collection - Not Recorded.bru' \
+  'Collection/Create Collection/Collection Created Successfully/Create Collection.bru' \
+  'Collection/Retrieve Collection/Collection Retrieved Successfully/Get Collection.bru' \
+  'Collection/Update Collection/Collection Not Updated/Update Collection - Missing x-reason.bru' \
+  'Collection/Update Collection/Collection Not Updated/Update Collection - Invalid Details.bru' \
+  'Collection/Retrieve Collection/Collection Retrieved Successfully/Get Collection After Rejected Updates.bru' \
+  'Collection/Update Collection/Collection Updated Successfully/Update Collection.bru' \
+  'Collection/Retrieve Collection/Collection Retrieved Successfully/Get Collection After Update.bru' \
+  'Collection/Retrieve Collection/Collection Not Retrieved/Get Collection - Other Organisation.bru' \
+  'Collection/Retrieve Collection/Collection Not Retrieved/Get Collection - Unknown Movement ID.bru' \
+  'Collection/Cancel Collection/Collection Not Cancelled/Cancel Collection - Missing x-reason.bru' \
+  'Collection/Cancel Collection/Collection Not Cancelled/Cancel Collection - Invalid x-reason.bru' \
+  'Collection/Retrieve Collection/Collection Retrieved Successfully/Get Collection After Rejected Cancellations.bru' \
+  'Collection/Cancel Collection/Collection Cancelled Successfully/Cancel Collection.bru' \
+  'Collection/Retrieve Collection/Collection Not Retrieved/Get Collection - Cancelled.bru' \
+  'Collection/Update Collection/Collection Not Updated/Update Collection - Cancelled.bru' \
+  'Collection/Cancel Collection/Collection Not Cancelled/Cancel Collection - Again.bru' \
+  'Collection/Create Collection/Collection Created Successfully/Create Collection - Replacement.bru' \
+  'Collection/Retrieve Collection/Collection Retrieved Successfully/Get Collection - Replacement.bru'
+```

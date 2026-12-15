@@ -1,17 +1,13 @@
 meta {
-  name: Update Collection - Cancelled
+  name: Create Collection
   type: http
-  seq: 16
+  seq: 1
 }
 
-put {
+post {
   url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
   body: json
   auth: inherit
-}
-
-headers {
-  x-reason: %"Carrier details corrected."
 }
 
 body:json {
@@ -41,20 +37,23 @@ body:json {
         "phoneNumber": "01234567890"
       }
     },
-    "isDutyOfCareConfirmed": true,
-    "specialHandlingRequirements": "Keep containers upright"
+    "isDutyOfCareConfirmed": true
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    const payload = req.getBody();
+    bru.setVar('expectedCollection', typeof payload === 'string' ? JSON.parse(payload) : payload);
   }
 }
 
 tests {
-  test('Update Collection - Cancelled', function () {
-    expect(res.getStatus()).to.equal(404);
-    const error = res.getBody();
-    expect(error.detail).to.equal('No Collection has been recorded for Movement ' + bru.getVar('movementId'));
-    expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/i);
+  test('Create Collection', function () {
+    expect(res.getStatus()).to.equal(201);
   });
 }
 
 docs {
-  A cancelled Collection cannot be corrected. The agreed response is 404.
+  Records a Collection against the Movement ID saved by Create Movement.
 }

@@ -11,18 +11,19 @@ script:pre-request {
   const env = bru.getEnvVar('env');
   const baseUrl = bru.getEnvVar('baseUrl');
   const url = bru.interpolate(req.getUrl());
-  const testBaseUrl = 'https://ephemeral-protected.api.test.cdp-int.defra.cloud/waste-movement-api';
+  const cdpEnvironments = ['dev', 'test', 'perf-test', 'ext-test'];
+  const cdpBaseUrl = `https://ephemeral-protected.api.${env}.cdp-int.defra.cloud/waste-movement-api`;
   const isLocal = env === 'local' && /^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/.test(baseUrl);
-  const isTest = env === 'test' && baseUrl === testBaseUrl;
+  const isCdp = cdpEnvironments.includes(env) && baseUrl === cdpBaseUrl;
 
-  if (!(isLocal || isTest) || !url.startsWith(baseUrl + '/')) {
-    throw new Error('Select the local Movement API or its CDP Test environment.');
+  if (!(isLocal || isCdp) || !url.startsWith(baseUrl + '/')) {
+    throw new Error('Select the local Movement API or a matching CDP environment.');
   }
 
-  if (isTest) {
+  if (isCdp) {
     const key = bru.getEnvVar('cdp-api-key');
     if (!key) {
-      throw new Error('Set cdp-api-key in the Test environment Secrets tab.');
+      throw new Error('Set cdp-api-key in the selected CDP environment Secrets tab.');
     }
     req.setHeader('x-api-key', key);
     req.setHeader('Accept-Encoding', 'identity');

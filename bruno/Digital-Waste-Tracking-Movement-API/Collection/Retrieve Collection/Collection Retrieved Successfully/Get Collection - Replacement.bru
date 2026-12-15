@@ -1,7 +1,7 @@
 meta {
-  name: Get Collection After Rejected Cancellations
+  name: Get Collection - Replacement
   type: http
-  seq: 13
+  seq: 5
 }
 
 get {
@@ -11,7 +11,7 @@ get {
 }
 
 tests {
-  test('Get Collection After Rejected Cancellations', function () {
+  test('Get Collection - Replacement', function () {
     expect(res.getStatus()).to.equal(200);
     const body = res.getBody();
     expect(body.data).to.deep.equal(bru.getVar('expectedCollection'));
@@ -19,5 +19,5 @@ tests {
 }
 
 docs {
-  The corrected Collection is still available after both rejected cancellations.
+  The replacement Collection is now available. It has the newly submitted details.
 }
