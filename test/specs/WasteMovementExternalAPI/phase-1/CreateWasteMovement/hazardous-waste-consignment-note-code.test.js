@@ -186,8 +186,24 @@ describe('Hazardous Waste Consignment Note Code Validation', () => {
       )
     })
 
-    it('should reject movement when SEPA serial has six digits instead of seven @allure.label.tag:DWT-328', async () => {
-      applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SB123456')
+    it('should reject movement when SEPA serial has five digits @allure.label.tag:DWTC-320', async () => {
+      await addAllureLink('/DWTC-320', 'DWTC-320', 'jira')
+      applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SB12345')
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.receiveMovement(
+          wasteReceiptData
+        )
+
+      expect(response.statusCode).toBe(400)
+      expect(response.json).toEqual(
+        expectedInvalidHazardousWasteConsignmentCodeJson
+      )
+    })
+
+    it('should reject movement when SEPA serial has nine digits @allure.label.tag:DWTC-320', async () => {
+      await addAllureLink('/DWTC-320', 'DWTC-320', 'jira')
+      applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SB123456789')
 
       const response =
         await globalThis.apis.wasteMovementExternalAPI.receiveMovement(

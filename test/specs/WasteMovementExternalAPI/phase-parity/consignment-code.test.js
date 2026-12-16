@@ -24,7 +24,8 @@ const consignmentCodes = {
     ['NIEA DC', 'DC1234567']
   ],
   invalid: [
-    ['SEPA code one digit short', 'SA123456'],
+    ['SEPA code one digit short', 'SA12345'],
+    ['SEPA code one digit long', 'SA123456789'],
     ['NIEA code one digit long', 'DA12345678'],
     ['EA / NRW code with a short serial', 'CJTILE/A01'],
     ['EA / NRW code with a one-character premises code', 'C/A0001'],
