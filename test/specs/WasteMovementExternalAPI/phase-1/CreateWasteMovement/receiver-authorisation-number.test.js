@@ -167,6 +167,37 @@ describe('Receiver Authorisation Number Validation', () => {
         expect(response.json).toHaveProperty('wasteTrackingId')
       }
     )
+
+    it(
+      'should accept waste movement when receiver authorisation is a Northern Ireland combined WML and LN permit ending /A' +
+        ' @allure.label.tag:DWTC-342',
+      async () => {
+        await addAllureLink('/DWTC-342', 'DWTC-342', 'jira')
+        wasteReceiptData.receiver.authorisationNumber = 'WML 92/173 LN/34/556/A'
+        const response =
+          await globalThis.apis.wasteMovementExternalAPI.receiveMovement(
+            wasteReceiptData
+          )
+        expect(response.statusCode).toBe(201)
+        expect(response.json).toHaveProperty('wasteTrackingId')
+      }
+    )
+
+    it(
+      'should accept waste movement when receiver authorisation is a Northern Ireland combined WML and LN permit ending /CM' +
+        ' @allure.label.tag:DWTC-342',
+      async () => {
+        await addAllureLink('/DWTC-342', 'DWTC-342', 'jira')
+        wasteReceiptData.receiver.authorisationNumber =
+          'WML 92/153 LN/34/556/CM'
+        const response =
+          await globalThis.apis.wasteMovementExternalAPI.receiveMovement(
+            wasteReceiptData
+          )
+        expect(response.statusCode).toBe(201)
+        expect(response.json).toHaveProperty('wasteTrackingId')
+      }
+    )
   })
 
   describe('Invalid Receiver Authorisation Number Scenarios', () => {
