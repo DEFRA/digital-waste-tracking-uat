@@ -42,6 +42,8 @@ const authorisationNumbers = {
     ['Northern Ireland P format with version', 'P1234/56A/V1'],
     ['Northern Ireland WPPC with version', 'WPPC 12/34/V2'],
     ['Northern Ireland combined WML and LN', 'WML 07/61 LN/13/02/M/V2'],
+    ['Northern Ireland combined WML and LN with A', 'WML 92/173 LN/34/556/A'],
+    ['Northern Ireland combined WML and LN with CM', 'WML 92/153 LN/34/556/CM'],
     [
       'Northern Ireland combined WML and LN without suffix',
       'WML 07/61 LN/13/02'
