@@ -1,0 +1,55 @@
+meta {
+  name: Update Collection - Missing x-reason
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "carrier": {
+      "organisationName": "Test Carrier Ltd",
+      "registrationNumber": "CBDU123456",
+      "meansOfTransport": "ROAD",
+      "vehicleRegistration": "AB12 CDE",
+      "contactDetails": {
+        "emailAddress": "carrier@example.com",
+        "phoneNumber": "01234567890"
+      },
+      "address": {
+        "fullAddress": "4 Carrier Lane, Test City",
+        "postcode": "TE1 4CR"
+      }
+    },
+    "collectionDateTime": "{{collectionDateTime}}",
+    "collectionSite": {
+      "address": {
+        "fullAddress": "10 Industrial Way, Test City",
+        "postcode": "TE1 2PQ"
+      },
+      "contactDetails": {
+        "emailAddress": "site@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "isDutyOfCareConfirmed": true,
+    "specialHandlingRequirements": "Keep containers upright"
+  }
+}
+
+tests {
+  test('Update Collection - Missing x-reason', function () {
+    expect(res.getStatus()).to.equal(400);
+    const pointers = res.getBody().errors.map(error => error.pointer);
+    expect(pointers).to.include.members(["/x-reason"]);
+  });
+}
+
+docs {
+  A valid replacement is rejected when the reason header is missing.
+}

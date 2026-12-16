@@ -1,0 +1,28 @@
+meta {
+  name: Cancel Collection - Again
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: none
+  auth: inherit
+}
+
+headers {
+  x-reason: %"Scheduled Collection cancelled."
+}
+
+tests {
+  test('Cancel Collection - Again', function () {
+    expect(res.getStatus()).to.equal(404);
+    const error = res.getBody();
+    expect(error.detail).to.equal('No Collection has been recorded for Movement ' + bru.getVar('movementId'));
+    expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/i);
+  });
+}
+
+docs {
+  Repeating the cancellation produces the agreed 404. The original cancellation remains in the audit history.
+}

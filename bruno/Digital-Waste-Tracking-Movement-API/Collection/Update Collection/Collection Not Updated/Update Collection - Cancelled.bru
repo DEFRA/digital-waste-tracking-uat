@@ -1,0 +1,60 @@
+meta {
+  name: Update Collection - Cancelled
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: json
+  auth: inherit
+}
+
+headers {
+  x-reason: %"Carrier details corrected."
+}
+
+body:json {
+  {
+    "carrier": {
+      "organisationName": "Test Carrier Ltd",
+      "registrationNumber": "CBDU123456",
+      "meansOfTransport": "ROAD",
+      "vehicleRegistration": "AB12 CDE",
+      "contactDetails": {
+        "emailAddress": "carrier@example.com",
+        "phoneNumber": "01234567890"
+      },
+      "address": {
+        "fullAddress": "4 Carrier Lane, Test City",
+        "postcode": "TE1 4CR"
+      }
+    },
+    "collectionDateTime": "{{collectionDateTime}}",
+    "collectionSite": {
+      "address": {
+        "fullAddress": "10 Industrial Way, Test City",
+        "postcode": "TE1 2PQ"
+      },
+      "contactDetails": {
+        "emailAddress": "site@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "isDutyOfCareConfirmed": true,
+    "specialHandlingRequirements": "Keep containers upright"
+  }
+}
+
+tests {
+  test('Update Collection - Cancelled', function () {
+    expect(res.getStatus()).to.equal(404);
+    const error = res.getBody();
+    expect(error.detail).to.equal('No Collection has been recorded for Movement ' + bru.getVar('movementId'));
+    expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/i);
+  });
+}
+
+docs {
+  A cancelled Collection cannot be corrected. The agreed response is 404.
+}

@@ -1,0 +1,71 @@
+meta {
+  name: Update Collection
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: json
+  auth: inherit
+}
+
+headers {
+  x-reason: %"Carrier details corrected."
+}
+
+body:json {
+  {
+    "carrier": {
+      "organisationName": "Test Carrier Ltd",
+      "registrationNumber": "CBDU123456",
+      "meansOfTransport": "ROAD",
+      "vehicleRegistration": "AB12 CDE",
+      "contactDetails": {
+        "emailAddress": "carrier@example.com",
+        "phoneNumber": "01234567890"
+      },
+      "address": {
+        "fullAddress": "4 Carrier Lane, Test City",
+        "postcode": "TE1 4CR"
+      }
+    },
+    "collectionDateTime": "{{collectionDateTime}}",
+    "collectionSite": {
+      "address": {
+        "fullAddress": "10 Industrial Way, Test City",
+        "postcode": "TE1 2PQ"
+      },
+      "contactDetails": {
+        "emailAddress": "site@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "isDutyOfCareConfirmed": true,
+    "specialHandlingRequirements": "Keep containers upright"
+  }
+}
+
+script:pre-request {
+  if (!Number.isInteger(bru.getVar('collectionRevision'))) {
+    throw new Error('Send Create Collection and Get Collection before updating it.');
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    const payload = req.getBody();
+    bru.setVar('expectedCollection', typeof payload === 'string' ? JSON.parse(payload) : payload);
+  }
+}
+
+tests {
+  test('Update Collection', function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ data: null, validation: { warnings: [] } });
+  });
+}
+
+docs {
+  The full replacement adds special handling instructions. The update supplies an x-reason display string.
+}

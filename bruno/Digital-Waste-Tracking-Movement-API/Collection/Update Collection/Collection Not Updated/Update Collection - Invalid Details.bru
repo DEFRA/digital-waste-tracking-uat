@@ -1,0 +1,44 @@
+meta {
+  name: Update Collection - Invalid Details
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: json
+  auth: inherit
+}
+
+headers {
+  x-reason: %"Carrier details corrected."
+}
+
+body:json {
+  {
+    "collectionDateTime": "not-a-date",
+    "collectionSite": {
+      "address": {
+        "fullAddress": "10 Industrial Way, Test City",
+        "postcode": "TE1 2PQ"
+      },
+      "contactDetails": {
+        "emailAddress": "site@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "isDutyOfCareConfirmed": true
+  }
+}
+
+tests {
+  test('Update Collection - Invalid Details', function () {
+    expect(res.getStatus()).to.equal(400);
+    const pointers = res.getBody().errors.map(error => error.pointer);
+    expect(pointers).to.include.members(["/carrier","/collectionDateTime"]);
+  });
+}
+
+docs {
+  The carrier is missing and the collection date is invalid. Both problems should be reported.
+}

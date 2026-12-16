@@ -1,0 +1,59 @@
+meta {
+  name: Create Collection
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "carrier": {
+      "organisationName": "Test Carrier Ltd",
+      "registrationNumber": "CBDU123456",
+      "meansOfTransport": "ROAD",
+      "vehicleRegistration": "AB12 CDE",
+      "contactDetails": {
+        "emailAddress": "carrier@example.com",
+        "phoneNumber": "01234567890"
+      },
+      "address": {
+        "fullAddress": "4 Carrier Lane, Test City",
+        "postcode": "TE1 4CR"
+      }
+    },
+    "collectionDateTime": "{{collectionDateTime}}",
+    "collectionSite": {
+      "address": {
+        "fullAddress": "10 Industrial Way, Test City",
+        "postcode": "TE1 2PQ"
+      },
+      "contactDetails": {
+        "emailAddress": "site@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "isDutyOfCareConfirmed": true
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    const payload = req.getBody();
+    bru.setVar('expectedCollection', typeof payload === 'string' ? JSON.parse(payload) : payload);
+  }
+}
+
+tests {
+  test('Create Collection', function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
+
+docs {
+  Records a Collection against the Movement ID saved by Create Movement.
+}

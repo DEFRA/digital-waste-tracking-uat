@@ -1,0 +1,30 @@
+meta {
+  name: Get Collection - Other Organisation
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const otherOrganisationId = bru.getEnvVar('otherOrganisationId');
+  if (!otherOrganisationId || otherOrganisationId === bru.getEnvVar('organisationId')) {
+    throw new Error('Set otherOrganisationId to a different approved organisation for this environment.');
+  }
+  req.setHeader('x-dwt-organisation-id', otherOrganisationId);
+}
+
+tests {
+  test('Get Collection - Other Organisation', function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().detail).to.equal('Movement ID not recognised: ' + bru.getVar('movementId'));
+  });
+}
+
+docs {
+  The other organisation gets the generic not-recognised response. In Test, run this check with an approved second test organisation.
+}

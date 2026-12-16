@@ -1,0 +1,28 @@
+meta {
+  name: Get Collection - Unknown Movement ID
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/beta-3/movements/{{unissuedMovementId}}/collection
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  if (!/^[A-Z0-9]{8,9}$/.test(bru.getEnvVar('unissuedMovementId') || '')) {
+    throw new Error('Set unissuedMovementId to a known unissued Movement ID in this environment.');
+  }
+}
+
+tests {
+  test('Get Collection - Unknown Movement ID', function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().detail).to.equal('Movement ID not recognised: ' + bru.getEnvVar('unissuedMovementId'));
+  });
+}
+
+docs {
+  An unissued ID returns the same generic error as a Movement owned by another organisation.
+}

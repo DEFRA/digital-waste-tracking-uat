@@ -1,0 +1,27 @@
+meta {
+  name: Cancel Collection - Invalid x-reason
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/beta-3/movements/{{movementId}}/collection
+  body: none
+  auth: inherit
+}
+
+headers {
+  x-reason: Plain text without display-string encoding
+}
+
+tests {
+  test('Cancel Collection - Invalid x-reason', function () {
+    expect(res.getStatus()).to.equal(400);
+    const pointers = res.getBody().errors.map(error => error.pointer);
+    expect(pointers).to.include.members(["/x-reason"]);
+  });
+}
+
+docs {
+  A malformed reason is rejected. The next step verifies that the Collection is still present.
+}

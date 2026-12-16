@@ -1,0 +1,19 @@
+meta {
+  name: Collection
+  seq: 3
+}
+
+auth {
+  mode: inherit
+}
+
+script:pre-request {
+  const movementId = bru.getVar('movementId');
+  if (!/^[A-Z0-9]{8,9}$/.test(movementId || '') || bru.getVar('movementBaseUrl') !== bru.getEnvVar('baseUrl')) {
+    throw new Error('Send Movement > Create Movement with this environment selected before continuing.');
+  }
+}
+
+docs {
+  Send Movement > Create Movement first. Follow the request order in the collection README to verify changes to the same Collection across action folders.
+}
