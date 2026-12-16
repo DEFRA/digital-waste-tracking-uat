@@ -19,6 +19,8 @@ const consignmentCodes = {
     ['SEPA SA', 'SA1234567'],
     ['SEPA SB', 'SB1234567'],
     ['SEPA SC', 'SC1234567'],
+    ['SEPA with six digits', 'SA123456'],
+    ['SEPA with eight digits', 'SC12345678'],
     ['NIEA DA', 'DA1234567'],
     ['NIEA DB', 'DB1234567'],
     ['NIEA DC', 'DC1234567']
