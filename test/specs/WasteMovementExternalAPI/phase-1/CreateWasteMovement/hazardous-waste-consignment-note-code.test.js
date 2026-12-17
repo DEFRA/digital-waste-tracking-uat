@@ -15,7 +15,7 @@ describe('Hazardous Waste Consignment Note Code Validation', () => {
           key: 'hazardousWasteConsignmentCode',
           errorType: 'InvalidFormat',
           message:
-            '"hazardousWasteConsignmentCode" must be in one of the valid formats: EA/NRW (2 or more alphanumeric characters followed by / and 5-6 alphanumeric characters, e.g. CJTILE/A0001), SEPA (SA|SB|SC followed by 7 digits), or NIEA (DA|DB|DC followed by 7 digits)'
+            '"hazardousWasteConsignmentCode" must be in one of the valid formats: EA/NRW (2 or more alphanumeric characters followed by / and 5-6 alphanumeric characters, e.g. CJTILE/A0001), SEPA (SA|SB|SC followed by 6, 7 or 8 digits), or NIEA (DA|DB|DC followed by 7 digits)'
         }
       ]
     }
@@ -172,6 +172,36 @@ describe('Hazardous Waste Consignment Note Code Validation', () => {
       })
     })
 
+    it('should accept movement when hazardous consignment code is SEPA format with six digits @allure.label.tag:DWTC-320', async () => {
+      await addAllureLink('/DWTC-320', 'DWTC-320', 'jira')
+      applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SA123456')
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.receiveMovement(
+          wasteReceiptData
+        )
+
+      expect(response.statusCode).toBe(201)
+      expect(response.json).toEqual({
+        wasteTrackingId: expect.any(String)
+      })
+    })
+
+    it('should accept movement when hazardous consignment code is SEPA format with eight digits @allure.label.tag:DWTC-320', async () => {
+      await addAllureLink('/DWTC-320', 'DWTC-320', 'jira')
+      applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SC12345678')
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.receiveMovement(
+          wasteReceiptData
+        )
+
+      expect(response.statusCode).toBe(201)
+      expect(response.json).toEqual({
+        wasteTrackingId: expect.any(String)
+      })
+    })
+
     it('should reject movement when SEPA code does not start with SA, SB, or SC @allure.label.tag:DWT-328', async () => {
       applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SD1234567')
 
@@ -186,8 +216,24 @@ describe('Hazardous Waste Consignment Note Code Validation', () => {
       )
     })
 
-    it('should reject movement when SEPA serial has six digits instead of seven @allure.label.tag:DWT-328', async () => {
-      applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SB123456')
+    it('should reject movement when SEPA serial has five digits @allure.label.tag:DWTC-320', async () => {
+      await addAllureLink('/DWTC-320', 'DWTC-320', 'jira')
+      applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SB12345')
+
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.receiveMovement(
+          wasteReceiptData
+        )
+
+      expect(response.statusCode).toBe(400)
+      expect(response.json).toEqual(
+        expectedInvalidHazardousWasteConsignmentCodeJson
+      )
+    })
+
+    it('should reject movement when SEPA serial has nine digits @allure.label.tag:DWTC-320', async () => {
+      await addAllureLink('/DWTC-320', 'DWTC-320', 'jira')
+      applyHazardousMovementWithConsignmentCode(wasteReceiptData, 'SB123456789')
 
       const response =
         await globalThis.apis.wasteMovementExternalAPI.receiveMovement(
