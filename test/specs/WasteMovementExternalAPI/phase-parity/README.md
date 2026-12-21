@@ -18,9 +18,10 @@ source ./env.sh && NODE_OPTIONS='--experimental-vm-modules --no-warnings' npm ru
 
 When a parity gap is found, raise a ticket and add a row here, then tag the test with `@allure.label.tag:<TICKET>` and `addAllureLink`.
 
-| Ticket   | Coverage                                                                   |
-| -------- | -------------------------------------------------------------------------- |
-| DWTC-370 | Create-receipt patterns shared by phase 1 and phase 2. See findings below. |
+| Ticket   | Coverage                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------- |
+| DWTC-342 | NIEA combined WML and LN permits. The same six values run separately for beta-3 receipts without a delivery ID. |
+| DWTC-370 | Create-receipt patterns shared by phase 1 and phase 2. See findings below.                                      |
 
 ## Findings
 

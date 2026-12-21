@@ -4,14 +4,19 @@ import { beta3 } from '../../test-data-manager.js'
 /**
  * Asserts that a beta-3 receipt was recorded.
  * @param {Object} response - API response
- * @param {string} [deliveryId] - Expected delivery ID. When omitted, asserts any string (minted by POST /beta-3/receipts).
+ * @param {string} [deliveryId] - Expected delivery ID. Without a delivery, the API issues an undocumented receipt ID.
  */
 export function expectReceiptCreated(response, deliveryId) {
   expect(response.statusCode).toBe(201)
   expect(response.json).toEqual({
-    data: {
-      deliveryId: deliveryId ?? expect.any(String)
-    },
+    data:
+      deliveryId === undefined
+        ? {
+            undocumentedReceiptId: expect.stringMatching(
+              /^[0-9]{2}[A-Z0-9]{6,7}$/
+            )
+          }
+        : { deliveryId },
     validation: {
       warnings: []
     }
