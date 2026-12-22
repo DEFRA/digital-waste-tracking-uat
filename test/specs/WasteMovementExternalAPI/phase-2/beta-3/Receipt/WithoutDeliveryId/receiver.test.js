@@ -1,5 +1,4 @@
-import { describe, it, beforeEach, expect } from '@jest/globals'
-import { nieaReceiverPermits } from '~/test/support/test-data/niea-receiver-permits.js'
+import { describe, it, beforeEach } from '@jest/globals'
 import { beta3 } from '~/test/support/test-data-manager.js'
 import { authenticateAndSetToken } from '~/test/support/helpers/auth.js'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
@@ -16,42 +15,6 @@ describe('Beta-3 Receipt Without Delivery ID - Receiver', () => {
     await authenticateAndSetToken(
       globalThis.testConfig.cognitoClientId,
       globalThis.testConfig.cognitoClientSecret
-    )
-  })
-
-  describe('NIEA combined WML and LN permits', () => {
-    beforeEach(async () => {
-      await addAllureLink('/DWTC-342', 'DWTC-342', 'jira')
-    })
-
-    it.each(nieaReceiverPermits.valid)(
-      'accepts %s (%s) @allure.label.tag:DWTC-342',
-      async (_label, permit) => {
-        receiptData.receiver.authorisationNumber = permit
-        const response =
-          await globalThis.apis.wasteMovementExternalAPI.beta3.createReceiptWithoutDeliveryId(
-            receiptData
-          )
-        expectReceiptCreated(response)
-      }
-    )
-
-    it.each(nieaReceiverPermits.invalid)(
-      'rejects %s (%s) @allure.label.tag:DWTC-342',
-      async (_label, permit) => {
-        receiptData.receiver.authorisationNumber = permit
-        const response =
-          await globalThis.apis.wasteMovementExternalAPI.beta3.createReceiptWithoutDeliveryId(
-            receiptData
-          )
-        expectReceiptRejected(response, [
-          {
-            pointer: '/receiver/authorisationNumber',
-            errorType: 'InvalidFormat',
-            message: expect.any(String)
-          }
-        ])
-      }
     )
   })
 

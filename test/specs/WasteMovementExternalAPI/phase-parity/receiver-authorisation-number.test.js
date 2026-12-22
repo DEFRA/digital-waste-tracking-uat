@@ -2,8 +2,13 @@ import { describe, it, beforeEach, expect } from '@jest/globals'
 import { nieaReceiverPermits } from '~/test/support/test-data/niea-receiver-permits.js'
 import {
   beta2,
+  beta3,
   generateBaseWasteReceiptData
 } from '~/test/support/test-data-manager.js'
+import {
+  expectReceiptCreated,
+  expectReceiptRejected
+} from '~/test/support/helpers/beta-3/receipt.js'
 import { authenticateAndSetToken } from '~/test/support/helpers/auth.js'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
 import {
@@ -81,37 +86,53 @@ describe('Create receipt regex parity', () => {
       await addAllureLink('/DWTC-342', 'DWTC-342', 'jira')
     })
 
+    async function submitPermit(permit, checkBothPhases) {
+      const beta3Receipt = beta3.generateBaseReceiptWithoutDeliveryIdData()
+      for (const receipt of [phase1Receipt, phase2Receipt, beta3Receipt]) {
+        receipt.receiver.authorisationNumber = permit
+      }
+
+      const { phase1Response, phase2Response } = await checkBothPhases(
+        phase1Receipt,
+        phase2Receipt
+      )
+      const beta3Response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createReceiptWithoutDeliveryId(
+          beta3Receipt
+        )
+      return { phase1Response, phase2Response, beta3Response }
+    }
+
     it.each(nieaReceiverPermits.valid)(
       'accepts %s (%s) @allure.label.tag:DWTC-342 @allure.label.tag:DWTC-370',
       async (_label, permit) => {
-        phase1Receipt.receiver.authorisationNumber = permit
-        phase2Receipt.receiver.authorisationNumber = permit
-        const { phase1Response, phase2Response } =
-          await expectBothReceiptsAccepted(phase1Receipt, phase2Receipt)
+        const { phase1Response, phase2Response, beta3Response } =
+          await submitPermit(permit, expectBothReceiptsAccepted)
         expect(phase1Response.json.wasteTrackingId).toMatch(
           /^[0-9]{2}[A-Z0-9]{6,7}$/
         )
         expect(phase2Response.json.data.deliveryId).toMatch(
           /^[0-9]{2}[A-Z0-9]{6,7}$/
         )
+        expectReceiptCreated(beta3Response)
       }
     )
 
     it.each(nieaReceiverPermits.invalid)(
       'rejects %s (%s) @allure.label.tag:DWTC-342 @allure.label.tag:DWTC-370',
       async (_label, permit) => {
-        phase1Receipt.receiver.authorisationNumber = permit
-        phase2Receipt.receiver.authorisationNumber = permit
-        const { phase1Response, phase2Response } =
-          await expectBothReceiptsRejected(phase1Receipt, phase2Receipt)
+        const { phase1Response, phase2Response, beta3Response } =
+          await submitPermit(permit, expectBothReceiptsRejected)
         expect(phase1Response.json.validation.errors).toMatchObject([
           { key: 'receiver.authorisationNumber', errorType: 'InvalidFormat' }
         ])
-        expect(phase2Response.json.errors).toMatchObject([
-          {
-            pointer: '/receiver/authorisationNumber',
-            errorType: 'InvalidFormat'
-          }
+        const error = {
+          pointer: '/receiver/authorisationNumber',
+          errorType: 'InvalidFormat'
+        }
+        expect(phase2Response.json.errors).toMatchObject([error])
+        expectReceiptRejected(beta3Response, [
+          { ...error, message: expect.any(String) }
         ])
       }
     )
