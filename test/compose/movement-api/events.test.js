@@ -1,3 +1,4 @@
+import { expectRecordCreated } from '../../support/helpers/beta-3/meta.js'
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { randomUUID } from 'node:crypto'
 import { BaseAPI } from '../../apis/base-api.js'
@@ -37,23 +38,28 @@ async function check(request, status = 200) {
 const get = (path, headers, status) => check(api.get(path, headers), status)
 const cancel = (path, status = 204, headers = reason) =>
   check(api.delete(path, headers, status === 204), status)
-const post = (path, body, status = 201) =>
-  check(api.post(path, JSON.stringify(body)), status)
-
-function created(response, key) {
-  expect(response).toEqual({
-    data: { [key]: expect.stringMatching(/^[0-9]{2}[A-Z0-9]{6,7}$/) },
-    meta: {
-      revision: 1,
-      createdAt: expect.any(String),
-      updatedAt: expect.any(String)
-    },
-    validation: { warnings: [] }
+async function post(path, body, status = 201) {
+  const response = await api.post(path, JSON.stringify(body))
+  if (status !== 201) return check(response, status)
+  const key = createdIdField(path)
+  expectRecordCreated(response, {
+    [key]: expect.stringMatching(/^[0-9]{2}[A-Z0-9]{6,7}$/)
   })
-  const { createdAt, updatedAt } = response.meta
+  const { createdAt } = response.json.meta
   expect(new Date(createdAt).toISOString()).toBe(createdAt)
-  expect(updatedAt).toBe(createdAt)
-  return response.data[key]
+  return response.json
+}
+
+function createdIdField(path) {
+  if (path === '/receipts') return 'undocumentedReceiptId'
+  if (path === '/movements' || path.endsWith('/collection')) return 'movementId'
+  if (
+    path === '/deliveries' ||
+    path.endsWith('/haz-delivery') ||
+    path.endsWith('/receipt')
+  )
+    return 'deliveryId'
+  throw new Error('Unexpected POST route ' + path)
 }
 
 async function movement(note) {
@@ -63,7 +69,7 @@ async function movement(note) {
     body.consignmentNote = note
   }
   const response = await post('/movements', body)
-  const id = created(response, 'movementId')
+  const id = response.data.movementId
   return { id, path: '/movements/' + id, body, meta: response.meta }
 }
 function hazardousBody() {
@@ -74,7 +80,7 @@ function hazardousBody() {
 async function delivery(ids) {
   const body = beta3.generateBaseDeliveryData(ids)
   const response = await post('/deliveries', body)
-  const id = created(response, 'deliveryId')
+  const id = response.data.deliveryId
   return { id, path: '/deliveries/' + id, body, meta: response.meta }
 }
 
@@ -94,7 +100,7 @@ describe('Beta-3 Movement API through shared Compose', () => {
       const path = m.path + '/collection'
       const body = beta3.generateBaseCollectionData()
       const first = await post(path, body)
-      expect(created(first, 'movementId')).toBe(m.id)
+      expect(first.data.movementId).toBe(m.id)
       expect(await get(path)).toEqual({ data: body, meta: first.meta })
       await get(path, other, 404)
       const correction = {
@@ -120,7 +126,7 @@ describe('Beta-3 Movement API through shared Compose', () => {
       await get(path, {}, 404)
       await check(api.put(path, JSON.stringify(body), reason), 404)
       await cancel(path, 404)
-      expect(created(await post(path, body), 'movementId')).toBe(m.id)
+      expect((await post(path, body)).data.movementId).toBe(m.id)
     }
   )
 
@@ -204,7 +210,7 @@ describe('Beta-3 Movement API through shared Compose', () => {
       await post(plain.path + '/haz-delivery', body, 400)
       const path = haz.path + '/haz-delivery'
       const first = await post(path, body)
-      expect(created(first, 'deliveryId')).toBe(haz.id)
+      expect(first.data.deliveryId).toBe(haz.id)
       const read = '/deliveries/' + haz.id
       const original = await get(read)
       expect(original).toEqual({
@@ -257,7 +263,7 @@ describe('Beta-3 Movement API through shared Compose', () => {
       const m = await movement(beta3.consignmentNoteWithReason())
       await cancel(m.path)
       const result = await post(m.path + '/haz-delivery', hazardousBody())
-      expect(created(result, 'deliveryId')).toBe(m.id)
+      expect(result.data.deliveryId).toBe(m.id)
       expect((await get('/deliveries/' + m.id)).data).toMatchObject({
         deliveryId: m.id,
         wasteType: 'HAZARDOUS',
@@ -276,7 +282,7 @@ describe('Beta-3 Movement API through shared Compose', () => {
       const path = d.path + '/receipt'
       const body = beta3.generateBaseReceiptData()
       const first = await post(path, body)
-      expect(created(first, 'deliveryId')).toBe(d.id)
+      expect(first.data.deliveryId).toBe(d.id)
       await correct(path, body, first)
       const recorded = await get(path)
       await cancel(d.path)
@@ -286,7 +292,7 @@ describe('Beta-3 Movement API through shared Compose', () => {
       await get(path, {}, 404)
       await cancel(path, 404)
       await check(api.put(path, JSON.stringify(body), reason), 404)
-      expect(created(await post(path, body), 'deliveryId')).toBe(d.id)
+      expect((await post(path, body)).data.deliveryId).toBe(d.id)
     }
   )
   scenario(
@@ -300,7 +306,7 @@ describe('Beta-3 Movement API through shared Compose', () => {
       })
       const body = beta3.generateBaseReceiptWithoutDeliveryIdData()
       const first = await post('/receipts', body)
-      const id = created(first, 'undocumentedReceiptId')
+      const id = first.data.undocumentedReceiptId
       await get('/deliveries/' + id, {}, 404)
       await correct('/receipts/' + id, body, first)
     }
