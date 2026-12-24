@@ -40,7 +40,7 @@ describe('Beta-3 Collection Creation - Duty of care confirmation', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
 
     it('should create a collection when duty of care is declared as false @allure.label.tag:DWTC-232', async () => {
@@ -55,7 +55,7 @@ describe('Beta-3 Collection Creation - Duty of care confirmation', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
   })
 

@@ -42,7 +42,7 @@ describe('Beta-3 Collection Creation - Supporting references', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
   })
 

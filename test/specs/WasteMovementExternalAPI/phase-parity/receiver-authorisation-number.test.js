@@ -1,8 +1,14 @@
-import { describe, it, beforeEach } from '@jest/globals'
+import { describe, it, beforeEach, expect } from '@jest/globals'
+import { nieaReceiverPermits } from '~/test/support/test-data/niea-receiver-permits.js'
 import {
   beta2,
+  beta3,
   generateBaseWasteReceiptData
 } from '~/test/support/test-data-manager.js'
+import {
+  expectReceiptCreated,
+  expectReceiptRejected
+} from '~/test/support/helpers/beta-3/receipt.js'
 import { authenticateAndSetToken } from '~/test/support/helpers/auth.js'
 import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
 import {
@@ -41,9 +47,6 @@ const authorisationNumbers = {
     ['Northern Ireland WPPC', 'WPPC 12/34'],
     ['Northern Ireland P format with version', 'P1234/56A/V1'],
     ['Northern Ireland WPPC with version', 'WPPC 12/34/V2'],
-    ['Northern Ireland combined WML and LN', 'WML 07/61 LN/13/02/M/V2'],
-    ['Northern Ireland combined WML and LN with A', 'WML 92/173 LN/34/556/A'],
-    ['Northern Ireland combined WML and LN with CM', 'WML 92/153 LN/34/556/CM'],
     [
       'Northern Ireland combined WML and LN without suffix',
       'WML 07/61 LN/13/02'
@@ -74,6 +77,64 @@ describe('Create receipt regex parity', () => {
     await authenticateAndSetToken(
       globalThis.testConfig.cognitoClientId,
       globalThis.testConfig.cognitoClientSecret
+    )
+  })
+
+  describe('NIEA combined WML and LN permits', () => {
+    beforeEach(async () => {
+      await addAllureLink('/DWTC-370', 'DWTC-370', 'jira')
+      await addAllureLink('/DWTC-342', 'DWTC-342', 'jira')
+    })
+
+    async function submitPermit(permit, checkBothPhases) {
+      const beta3Receipt = beta3.generateBaseReceiptWithoutDeliveryIdData()
+      for (const receipt of [phase1Receipt, phase2Receipt, beta3Receipt]) {
+        receipt.receiver.authorisationNumber = permit
+      }
+
+      const { phase1Response, phase2Response } = await checkBothPhases(
+        phase1Receipt,
+        phase2Receipt
+      )
+      const beta3Response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createReceiptWithoutDeliveryId(
+          beta3Receipt
+        )
+      return { phase1Response, phase2Response, beta3Response }
+    }
+
+    it.each(nieaReceiverPermits.valid)(
+      'accepts %s (%s) @allure.label.tag:DWTC-342 @allure.label.tag:DWTC-370',
+      async (_label, permit) => {
+        const { phase1Response, phase2Response, beta3Response } =
+          await submitPermit(permit, expectBothReceiptsAccepted)
+        expect(phase1Response.json.wasteTrackingId).toMatch(
+          /^[0-9]{2}[A-Z0-9]{6,7}$/
+        )
+        expect(phase2Response.json.data.deliveryId).toMatch(
+          /^[0-9]{2}[A-Z0-9]{6,7}$/
+        )
+        expectReceiptCreated(beta3Response)
+      }
+    )
+
+    it.each(nieaReceiverPermits.invalid)(
+      'rejects %s (%s) @allure.label.tag:DWTC-342 @allure.label.tag:DWTC-370',
+      async (_label, permit) => {
+        const { phase1Response, phase2Response, beta3Response } =
+          await submitPermit(permit, expectBothReceiptsRejected)
+        expect(phase1Response.json.validation.errors).toMatchObject([
+          { key: 'receiver.authorisationNumber', errorType: 'InvalidFormat' }
+        ])
+        const error = {
+          pointer: '/receiver/authorisationNumber',
+          errorType: 'InvalidFormat'
+        }
+        expect(phase2Response.json.errors).toMatchObject([error])
+        expectReceiptRejected(beta3Response, [
+          { ...error, message: expect.any(String) }
+        ])
+      }
     )
   })
 

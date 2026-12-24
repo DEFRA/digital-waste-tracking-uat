@@ -1,20 +1,13 @@
 import { expect } from '@jest/globals'
 import { beta3 } from '../../test-data-manager.js'
+import { expectRecordCreated } from './meta.js'
 
 /**
  * Asserts that POST /beta-3/movements created a movement.
  * @param {Object} response - API response
  */
 export function expectMovementCreated(response) {
-  expect(response.statusCode).toBe(201)
-  expect(response.json).toEqual({
-    data: {
-      movementId: expect.any(String)
-    },
-    validation: {
-      warnings: []
-    }
-  })
+  expectRecordCreated(response, { movementId: expect.any(String) })
 }
 
 /**

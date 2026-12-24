@@ -40,7 +40,7 @@ describe('Beta-3 Collection Creation - Broker or dealer', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
 
     it('should create a collection when broker or dealer involvement is declared as false @allure.label.tag:DWTC-211', async () => {
@@ -56,7 +56,7 @@ describe('Beta-3 Collection Creation - Broker or dealer', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
 
     it('should create a collection when more than one broker or dealer is declared @allure.label.tag:DWTC-211', async () => {
@@ -77,7 +77,7 @@ describe('Beta-3 Collection Creation - Broker or dealer', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
 
     it('should create a collection when a broker or dealer gives a reason instead of a registration number @allure.label.tag:DWTC-211', async () => {
@@ -96,7 +96,7 @@ describe('Beta-3 Collection Creation - Broker or dealer', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
   })
 

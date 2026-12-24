@@ -8,7 +8,7 @@ The checks would sit most naturally beside the schema in each service. This pack
 
 They are integration tests against the external API. Each case builds a phase 1 payload and a phase 2 payload with that phase's generators and helpers, sends the same value to both, and checks the status code. An accepted receipt is 201. A rejected receipt is 400.
 
-`npm run test:uat` leaves this folder out. Run it on its own:
+`npm run test:uat` leaves this folder out. Run it on its own with beta-3 enabled for DWTC-342:
 
 ```bash
 source ./env.sh && NODE_OPTIONS='--experimental-vm-modules --no-warnings' npm run test:uat:phase-parity
@@ -18,9 +18,10 @@ source ./env.sh && NODE_OPTIONS='--experimental-vm-modules --no-warnings' npm ru
 
 When a parity gap is found, raise a ticket and add a row here, then tag the test with `@allure.label.tag:<TICKET>` and `addAllureLink`.
 
-| Ticket   | Coverage                                                                   |
-| -------- | -------------------------------------------------------------------------- |
-| DWTC-370 | Create-receipt patterns shared by phase 1 and phase 2. See findings below. |
+| Ticket   | Coverage                                                                                                    |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| DWTC-342 | NIEA combined WML and LN permits. Each of six cases sends one value to Receipt of Waste, beta-2 and beta-3. |
+| DWTC-370 | Create-receipt patterns shared by phase 1 and phase 2. See findings below.                                  |
 
 ## Findings
 
