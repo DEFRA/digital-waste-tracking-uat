@@ -1,5 +1,6 @@
 import { expect } from '@jest/globals'
 import { beta3 } from '../../test-data-manager.js'
+import { expectRecordCreated } from './meta.js'
 
 /**
  * Asserts that POST /beta-3/deliveries recorded the given deliveries.
@@ -7,15 +8,7 @@ import { beta3 } from '../../test-data-manager.js'
  * @param {Object[]} deliveries - Expected deliveries (deliveryId, movementIds, wasteType)
  */
 export function expectDeliveriesCreated(response, deliveries) {
-  expect(response.statusCode).toBe(201)
-  expect(response.json).toEqual({
-    data: {
-      deliveries
-    },
-    validation: {
-      warnings: []
-    }
-  })
+  expectRecordCreated(response, { deliveries })
 }
 
 /**

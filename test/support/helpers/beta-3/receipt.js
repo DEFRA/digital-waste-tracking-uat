@@ -1,5 +1,6 @@
 import { expect } from '@jest/globals'
 import { beta3 } from '../../test-data-manager.js'
+import { expectRecordCreated } from './meta.js'
 
 /**
  * Asserts that a beta-3 receipt was recorded.
@@ -7,20 +8,16 @@ import { beta3 } from '../../test-data-manager.js'
  * @param {string} [deliveryId] - Expected delivery ID. Without a delivery, the API issues an undocumented receipt ID.
  */
 export function expectReceiptCreated(response, deliveryId) {
-  expect(response.statusCode).toBe(201)
-  expect(response.json).toEqual({
-    data:
-      deliveryId === undefined
-        ? {
-            undocumentedReceiptId: expect.stringMatching(
-              /^[0-9]{2}[A-Z0-9]{6,7}$/
-            )
-          }
-        : { deliveryId },
-    validation: {
-      warnings: []
-    }
-  })
+  expectRecordCreated(
+    response,
+    deliveryId === undefined
+      ? {
+          undocumentedReceiptId: expect.stringMatching(
+            /^[0-9]{2}[A-Z0-9]{6,7}$/
+          )
+        }
+      : { deliveryId }
+  )
 }
 
 /**
