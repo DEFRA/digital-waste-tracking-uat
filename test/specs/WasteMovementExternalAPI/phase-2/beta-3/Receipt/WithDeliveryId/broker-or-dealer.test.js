@@ -40,8 +40,7 @@ describe('Beta-3 Receipt Creation - Broker or dealer', () => {
       await globalThis.apis.wasteMovementExternalAPI.beta3.createDelivery(
         beta3.generateBaseDeliveryData([movementId])
       )
-    expectDeliveryCreated(deliveryResponse, [movementId])
-    return deliveryResponse.json.data.deliveries[0].deliveryId
+    return expectDeliveryCreated(deliveryResponse, [movementId])
   }
 
   describe('Successful Creation', () => {

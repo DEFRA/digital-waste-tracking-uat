@@ -5,7 +5,8 @@ import { addAllureLink } from '~/test/support/helpers/allure-api-logger.js'
 import { expectMovementCreated } from '~/test/support/helpers/beta-3/movement.js'
 import { expectCollectionCreated } from '~/test/support/helpers/beta-3/collection.js'
 import {
-  expectDeliveriesCreated,
+  expectDeliveryCreated,
+  expectHazardousMovementsRejected,
   expectDeliveryMovementIdsNotRecognised
 } from '~/test/support/helpers/beta-3/delivery.js'
 
@@ -64,71 +65,38 @@ describe('Beta-3 Delivery Creation - Delivery IDs', () => {
           beta3.generateBaseDeliveryData([firstMovementId, secondMovementId])
         )
 
-      expectDeliveriesCreated(response, [
-        {
-          deliveryId: expect.any(String),
-          movementIds: [firstMovementId, secondMovementId],
-          wasteType: 'NON_HAZARDOUS'
-        }
-      ])
-    })
-
-    it('should create one delivery ID per hazardous movement when more than one hazardous movement is submitted @allure.label.tag:DWTC-248', async () => {
-      await addAllureLink('/DWTC-248', 'DWTC-248', 'jira')
-      const firstHazardousMovementId = await createCollectedHazardousMovement()
-      const secondHazardousMovementId = await createCollectedHazardousMovement()
-
-      const response =
-        await globalThis.apis.wasteMovementExternalAPI.beta3.createDelivery(
-          beta3.generateBaseDeliveryData([
-            firstHazardousMovementId,
-            secondHazardousMovementId
-          ])
-        )
-
-      expectDeliveriesCreated(response, [
-        {
-          deliveryId: firstHazardousMovementId,
-          movementIds: [firstHazardousMovementId],
-          wasteType: 'HAZARDOUS'
-        },
-        {
-          deliveryId: secondHazardousMovementId,
-          movementIds: [secondHazardousMovementId],
-          wasteType: 'HAZARDOUS'
-        }
-      ])
-    })
-
-    it('should create one aggregated delivery ID for non-hazardous movements and one delivery ID per hazardous movement @allure.label.tag:DWTC-248', async () => {
-      await addAllureLink('/DWTC-248', 'DWTC-248', 'jira')
-      const nonHazardousMovementId = await createCollectedMovement()
-      const hazardousMovementId = await createCollectedHazardousMovement()
-
-      const response =
-        await globalThis.apis.wasteMovementExternalAPI.beta3.createDelivery(
-          beta3.generateBaseDeliveryData([
-            nonHazardousMovementId,
-            hazardousMovementId
-          ])
-        )
-
-      expectDeliveriesCreated(response, [
-        {
-          deliveryId: expect.any(String),
-          movementIds: [nonHazardousMovementId],
-          wasteType: 'NON_HAZARDOUS'
-        },
-        {
-          deliveryId: hazardousMovementId,
-          movementIds: [hazardousMovementId],
-          wasteType: 'HAZARDOUS'
-        }
-      ])
+      expectDeliveryCreated(response, [firstMovementId, secondMovementId])
     })
   })
 
   describe('Problem Responses', () => {
+    it.each([1, 2])(
+      'rejects a non-hazardous delivery request containing %i hazardous movement(s) @allure.label.tag:DWTC-452',
+      async (count) => {
+        await addAllureLink('/DWTC-452', 'DWTC-452', 'jira')
+        const ids = []
+        for (let i = 0; i < count; i++) {
+          ids.push(await createCollectedHazardousMovement())
+        }
+        const response =
+          await globalThis.apis.wasteMovementExternalAPI.beta3.createDelivery(
+            beta3.generateBaseDeliveryData(ids)
+          )
+        expectHazardousMovementsRejected(response, ids)
+      }
+    )
+
+    it('rejects mixed loads and identifies only the hazardous movement @allure.label.tag:DWTC-452', async () => {
+      await addAllureLink('/DWTC-452', 'DWTC-452', 'jira')
+      const plain = await createCollectedMovement()
+      const hazardous = await createCollectedHazardousMovement()
+      const response =
+        await globalThis.apis.wasteMovementExternalAPI.beta3.createDelivery(
+          beta3.generateBaseDeliveryData([plain, hazardous])
+        )
+      expectHazardousMovementsRejected(response, [hazardous])
+    })
+
     it('should reject a delivery when a movement ID is not recognised @allure.label.tag:DWTC-248', async () => {
       await addAllureLink('/DWTC-248', 'DWTC-248', 'jira')
 

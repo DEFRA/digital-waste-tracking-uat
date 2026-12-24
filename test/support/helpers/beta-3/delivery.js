@@ -3,27 +3,18 @@ import { beta3 } from '../../test-data-manager.js'
 import { expectRecordCreated } from './meta.js'
 
 /**
- * Asserts that POST /beta-3/deliveries recorded the given deliveries.
+ * Assert one fresh delivery ID for the non-hazardous group.
  * @param {Object} response - API response
- * @param {Object[]} deliveries - Expected deliveries (deliveryId, movementIds, wasteType)
- */
-export function expectDeliveriesCreated(response, deliveries) {
-  expectRecordCreated(response, { deliveries })
-}
-
-/**
- * Asserts that POST /beta-3/deliveries recorded a single non-hazardous delivery.
- * @param {Object} response - API response
- * @param {string[]} movementIds - Movement IDs submitted on the delivery
+ * @param {string[]} movementIds - Submitted movement IDs
+ * @returns {string} ID to use for the linked receipt
  */
 export function expectDeliveryCreated(response, movementIds) {
-  expectDeliveriesCreated(response, [
-    {
-      deliveryId: expect.any(String),
-      movementIds,
-      wasteType: 'NON_HAZARDOUS'
-    }
-  ])
+  expectRecordCreated(response, {
+    deliveryId: expect.stringMatching(/^[0-9]{2}[A-Z0-9]{6,7}$/)
+  })
+  const { deliveryId } = response.json.data
+  expect(movementIds).not.toContain(deliveryId)
+  return deliveryId
 }
 
 /**
@@ -64,13 +55,33 @@ export function expectDeliveryMovementIdsNotRecognised(
   response,
   unrecognisedMovementIds
 ) {
+  expectDeliveryProblem(
+    response,
+    'Movement ID(s) not recognised: ' + unrecognisedMovementIds.join(', ')
+  )
+}
+
+/**
+ * Check that the problem names only the hazardous movements in the load.
+ * @param {Object} response - API response
+ * @param {string[]} hazardousIds - Hazardous movement IDs in the request
+ */
+export function expectHazardousMovementsRejected(response, hazardousIds) {
+  expectDeliveryProblem(
+    response,
+    'Hazardous Movement(s) must be delivered individually: ' +
+      hazardousIds.join(', ')
+  )
+}
+
+function expectDeliveryProblem(response, detail) {
   expect(response.statusCode).toBe(400)
   expect(response.headers['content-type']).toContain('application/problem+json')
   expect(response.headers['x-request-id']).toEqual(expect.any(String))
   expect(response.json).toEqual({
     type: beta3.badRequestType,
     title: 'Bad Request',
-    detail: `Movement ID(s) not recognised: ${unrecognisedMovementIds.join(', ')}`,
+    detail,
     instance: '/beta-3/deliveries',
     requestId: response.headers['x-request-id']
   })
