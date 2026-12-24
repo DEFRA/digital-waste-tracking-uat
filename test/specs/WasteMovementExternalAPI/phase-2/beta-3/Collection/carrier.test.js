@@ -40,7 +40,7 @@ describe('Beta-3 Collection Creation - Carrier', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
 
     it('should create a collection when a carrier gives a reason instead of a registration number @allure.label.tag:DWTC-158', async () => {
@@ -57,7 +57,7 @@ describe('Beta-3 Collection Creation - Carrier', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
 
     it('should create a collection when a carrier transports by other means with a description @allure.label.tag:DWTC-158', async () => {
@@ -74,7 +74,7 @@ describe('Beta-3 Collection Creation - Carrier', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
   })
 

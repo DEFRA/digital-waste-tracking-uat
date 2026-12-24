@@ -37,7 +37,7 @@ describe('Beta-3 Delivery Creation - Delivery IDs', () => {
         movementId,
         beta3.generateBaseCollectionData()
       )
-    expectCollectionCreated(collectionResponse)
+    expectCollectionCreated(collectionResponse, movementId)
 
     return movementId
   }
