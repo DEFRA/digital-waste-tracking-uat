@@ -1,0 +1,127 @@
+meta {
+  name: 11 - Record receipt
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/beta-3/deliveries/{{eventDeliveryId}}/receipt
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "receiptDateTime": "{{eventTime}}",
+    "carrier": {
+      "organisationName": "Carrier Demo Ltd",
+      "registrationNumber": "CBDU123456",
+      "meansOfTransport": "ROAD",
+      "vehicleRegistration": "AB12 CDE",
+      "contactDetails": {
+        "emailAddress": "carrier@example.com",
+        "phoneNumber": "01234567890"
+      },
+      "address": {
+        "fullAddress": "4 Carrier Lane, Test City",
+        "postcode": "TE1 4CR"
+      }
+    },
+    "receiver": {
+      "siteName": "Receiver Site Ltd",
+      "authorisationNumber": "EAS/P/123456",
+      "receiptAddress": {
+        "fullAddress": "3 Receiver Road, Test City",
+        "postcode": "TE1 3RC"
+      },
+      "contactDetails": {
+        "emailAddress": "receiver@example.com",
+        "phoneNumber": "01234567890"
+      }
+    },
+    "physicalDetails": {
+      "form": "SOLID",
+      "containerType": "DRU",
+      "containerCount": 4,
+      "totalWeight": {
+        "amount": 248.2,
+        "unit": "KILOGRAMS",
+        "isEstimate": false
+      }
+    },
+    "treatments": [
+      {
+        "disposalOrRecoveryCode": "R3",
+        "weight": {
+          "amount": 248.2,
+          "unit": "KILOGRAMS",
+          "isEstimate": false
+        }
+      }
+    ],
+    "brokerOrDealer": {
+      "isPresent": true,
+      "items": [
+        {
+          "organisationName": "Broker Demo Ltd",
+          "registrationNumber": "CBDU654321",
+          "contactDetails": {
+            "emailAddress": "broker@example.com",
+            "phoneNumber": "01112223333"
+          },
+          "address": {
+            "fullAddress": "2 Broker Yard, Test City",
+            "postcode": "TE1 1ST"
+          }
+        }
+      ]
+    },
+    "supportingReferences": [
+      {
+        "label": "WEIGHBRIDGE_NUMBER",
+        "reference": "WB-0042"
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  if (
+    bru.getVar('eventScope') !==
+    JSON.stringify([
+      bru.getEnvVar('baseUrl'),
+      bru.getEnvVar('organisationId'),
+      bru.getEnvVar('clientId')
+    ])
+  )
+    throw Error('Restart at 01');
+  if (!bru.getVar('eventDeliveryId'))
+    throw Error('Missing eventDeliveryId. Restart at 01');
+  bru.setVar(
+    'eventTime',
+    new Date(bru.getVar('eventStart') - 600000).toISOString()
+  );
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('eventReceiptMeta', res.body.meta);
+  }
+}
+
+tests {
+  test('HTTP 201', () => expect(res.status).to.equal(201));
+  test('Record ID', () => {
+    expect(res.body.data).to.have.keys('deliveryId');
+    expect(res.body.data.deliveryId).to.equal(bru.getVar('eventDeliveryId'));
+  });
+  test('Revision and dates', () => {
+    const m = res.body.meta;
+    expect(m).to.have.keys('revision', 'createdAt', 'updatedAt');
+    expect(Number.isFinite(Date.parse(m.createdAt))).to.equal(true);
+    expect(m.revision).to.equal(1);
+    expect(m.updatedAt).to.equal(m.createdAt);
+  });
+  test('Warnings present', () =>
+    expect(res.body.validation.warnings).to.be.an('array'));
+}

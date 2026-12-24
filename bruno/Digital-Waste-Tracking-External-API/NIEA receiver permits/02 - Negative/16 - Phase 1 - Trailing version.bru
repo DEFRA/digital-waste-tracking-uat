@@ -1,0 +1,74 @@
+meta {
+  name: 16 - Phase 1 - Trailing version
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/movements/receive
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "apiCode": "{{apiCode}}",
+    "dateTimeReceived": "{{timestamp342}}",
+    "wasteItems": [
+      {
+        "ewcCodes": [
+          "020101"
+        ],
+        "wasteDescription": "Basic mixed construction and demolition waste",
+        "physicalForm": "Mixed",
+        "numberOfContainers": 3,
+        "typeOfContainers": "SKI",
+        "weight": {
+          "metric": "Tonnes",
+          "amount": 2.5,
+          "isEstimate": false
+        },
+        "containsHazardous": false,
+        "containsPops": false,
+        "disposalOrRecoveryCodes": [
+          {
+            "code": "R1",
+            "weight": {
+              "metric": "Tonnes",
+              "amount": 0.75,
+              "isEstimate": false
+            }
+          }
+        ]
+      }
+    ],
+    "carrier": {
+      "organisationName": "Carrier Ltd",
+      "registrationNumber": "CBDL999999",
+      "meansOfTransport": "Rail"
+    },
+    "receiver": {
+      "siteName": "Receiver Ltd",
+      "emailAddress": "receiver@example.com",
+      "authorisationNumber": "WML 92/153 LN/34/556/CM/V2"
+    },
+    "receipt": {
+      "address": {
+        "fullAddress": "1 Synthetic Road, Belfast",
+        "postcode": "BT1 1AA"
+      }
+    }
+  }
+}
+
+script:pre-request {
+  if (!['local', 'test'].includes(bru.getEnvVar('env')) || !bru.getEnvVar('apiCode'))
+    throw Error('Select local or Test and configure apiCode');
+  bru.setVar('timestamp342', new Date(Date.now() - 60000).toISOString());
+}
+
+tests {
+  test('HTTP 400', () => expect(res.status).to.equal(400));
+  test('Receiver permit error', () =>
+    expect(JSON.stringify(res.body)).to.match(/authorisationNumber/i));
+}

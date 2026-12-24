@@ -1,0 +1,102 @@
+meta {
+  name: 03 - Beta 3 - A
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/beta-3/receipts
+  body: json
+  auth: inherit
+}
+
+headers {
+  x-api-code: {{apiCode}}
+}
+
+body:json {
+  {
+    "reasonForNoDeliveryId": "No delivery was recorded prior to receipt; waste received directly from the producer.",
+    "receiptDateTime": "{{timestamp342}}",
+    "carrier": {
+      "organisationName": "Carrier Demo Ltd",
+      "registrationNumber": "CBDU123456",
+      "meansOfTransport": "ROAD",
+      "vehicleRegistration": "AB12 CDE",
+      "contactDetails": {
+        "emailAddress": "carrier@example.com"
+      }
+    },
+    "receiver": {
+      "siteName": "Receiver Site Ltd",
+      "authorisationNumber": "WML 92/173 LN/34/556/A",
+      "receiptAddress": {
+        "postcode": "BT1 1AA"
+      },
+      "contactDetails": {
+        "emailAddress": "receiver@example.com"
+      }
+    },
+    "wasteItems": [
+      {
+        "classification": {
+          "wasteDescription": "Mixed municipal waste",
+          "ewcCodes": [
+            "200301"
+          ],
+          "pops": {
+            "isPresent": false
+          },
+          "hazardous": {
+            "isPresent": false
+          }
+        },
+        "physicalDetails": {
+          "form": "SOLID",
+          "containerType": "DRU",
+          "containerCount": 4,
+          "totalWeight": {
+            "amount": 250.5,
+            "unit": "KILOGRAMS",
+            "isEstimate": false
+          }
+        },
+        "treatments": [
+          {
+            "disposalOrRecoveryCode": "R3",
+            "weight": {
+              "amount": 250.5,
+              "unit": "KILOGRAMS",
+              "isEstimate": false
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  if (!['local', 'test'].includes(bru.getEnvVar('env')) || !bru.getEnvVar('apiCode'))
+    throw Error('Select local or Test and configure apiCode');
+  bru.setVar('timestamp342', new Date(Date.now() - 60000).toISOString());
+}
+
+tests {
+  test('First revision, matching timestamps and expected ID field', () => {
+    const { data, meta, validation } = res.getBody();
+    expect(data).to.have.keys('undocumentedReceiptId');
+    expect(meta.revision).to.equal(1);
+    expect(new Date(meta.createdAt).toISOString()).to.equal(meta.createdAt);
+    expect(meta.updatedAt).to.equal(meta.createdAt);
+    expect(validation.warnings).to.deep.equal([]);
+  });
+  test('HTTP 201', () => expect(res.status).to.equal(201));
+  test('Fresh identifier', () => {
+    const id = res.body.data?.undocumentedReceiptId;
+    expect(id).to.match(/^[0-9]{2}[A-Z0-9]{6,7}$/);
+    const ids = bru.getVar('ids342') || [];
+    expect(ids).not.to.include(id);
+    if (res.status === 201) bru.setVar('ids342', [...ids, id]);
+  });
+}

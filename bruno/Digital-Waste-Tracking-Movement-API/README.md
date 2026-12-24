@@ -52,3 +52,19 @@ bru run --env '1) local-environment' --bail \
   'Collection/Create Collection/Collection Created Successfully/Create Collection - Replacement.bru' \
   'Collection/Retrieve Collection/Collection Retrieved Successfully/Get Collection - Replacement.bru'
 ```
+
+## Event lifecycle
+
+Run this sequence against a disposable local Movement API (0.34.0 or later) with the existing local environment. It creates synthetic records and cancels some of them. Use one environment and organisation throughout. Restart at 01 after a failure or environment change.
+
+```sh
+bru run -r 'Event lifecycle' --env '1) local-environment' --bail
+```
+
+| Folder     | What to show                                                                                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Positive   | Create and correct a movement, collection and receipts. Compare write IDs, revision and timestamps to GET. Retrieve a non-hazardous delivery.                                                                                               |
+| Negative   | Reject a correction without a reason and hide another organisation's delivery.                                                                                                                                                              |
+| Regression | Confirm the rejected correction left the collection unchanged. Contrast a hazardous code with a reason for no code (25–26). Cancel a movement and record its hazardous delivery (27–30). Check linked records survive cancellation (31–37). |
+
+These requests exercise DWTC-357, 449, 451, 452, 436 and Movement API PR #57 through HTTP. Use synthetic free text throughout. A caller in another organisation can see the reason for a missing consignment note code.

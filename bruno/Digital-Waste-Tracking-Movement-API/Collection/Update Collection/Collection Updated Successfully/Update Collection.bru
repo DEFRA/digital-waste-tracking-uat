@@ -60,9 +60,16 @@ script:post-response {
 }
 
 tests {
+  test('Write returns ID, revision and timestamps', function () {
+    const { data, meta, validation } = res.getBody();
+    expect(data).to.deep.equal({ movementId: bru.getVar('movementId') });
+    expect(meta.revision).to.equal(bru.getVar('collectionRevision') + 1);
+    expect(Number.isFinite(Date.parse(meta.createdAt))).to.equal(true);
+    expect(Date.parse(meta.updatedAt)).to.be.at.least(Date.parse(meta.createdAt));
+    expect(validation.warnings).to.deep.equal([]);
+  });
   test('Update Collection', function () {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody()).to.deep.equal({ data: null, validation: { warnings: [] } });
   });
 }
 
