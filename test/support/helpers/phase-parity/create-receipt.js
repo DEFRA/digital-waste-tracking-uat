@@ -4,7 +4,7 @@ import { expect } from '@jest/globals'
  * Submits phase 1 and phase 2 create-receipt payloads.
  * @param {Object} phase1Receipt - Phase 1 POST /movements/receive body
  * @param {Object} phase2Receipt - Phase 2 POST /beta-2/receipts body
- * @returns {Promise<void>}
+ * @returns {Promise<{phase1Response: Object, phase2Response: Object}>}
  */
 export async function expectBothReceiptsAccepted(phase1Receipt, phase2Receipt) {
   const phase1Response =
@@ -20,13 +20,14 @@ export async function expectBothReceiptsAccepted(phase1Receipt, phase2Receipt) {
     )
 
   expect(phase2Response.statusCode).toBe(201)
+  return { phase1Response, phase2Response }
 }
 
 /**
  * Submits both payloads and expects both phases to reject them.
  * @param {Object} phase1Receipt - Phase 1 POST /movements/receive body
  * @param {Object} phase2Receipt - Phase 2 POST /beta-2/receipts body
- * @returns {Promise<void>}
+ * @returns {Promise<{phase1Response: Object, phase2Response: Object}>}
  */
 export async function expectBothReceiptsRejected(phase1Receipt, phase2Receipt) {
   const phase1Response =
@@ -42,4 +43,5 @@ export async function expectBothReceiptsRejected(phase1Receipt, phase2Receipt) {
     )
 
   expect(phase2Response.statusCode).toBe(400)
+  return { phase1Response, phase2Response }
 }
