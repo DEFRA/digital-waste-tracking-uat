@@ -251,7 +251,7 @@ describe('Beta-3 Movement API through shared Compose', () => {
       expect(await get(path)).toEqual(original)
       await cancel(path)
       expect(await get(d.path)).toEqual(saved)
-      expect(created(await post(path, collection), 'movementId')).toBe(m.id)
+      expect((await post(path, collection)).data.movementId).toBe(m.id)
       const next = await delivery([m.id])
       expect(next.id).not.toBe(d.id)
     }
