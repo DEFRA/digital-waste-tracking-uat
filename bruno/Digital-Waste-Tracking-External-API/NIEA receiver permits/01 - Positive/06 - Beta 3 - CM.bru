@@ -77,12 +77,20 @@ body:json {
 }
 
 script:pre-request {
-  if (bru.getEnvVar('env') !== 'test' || !bru.getEnvVar('apiCode'))
-    throw Error('Select the shared Test environment and configure apiCode');
+  if (!['local', 'test'].includes(bru.getEnvVar('env')) || !bru.getEnvVar('apiCode'))
+    throw Error('Select local or Test and configure apiCode');
   bru.setVar('timestamp342', new Date(Date.now() - 60000).toISOString());
 }
 
 tests {
+  test('First revision, matching timestamps and expected ID field', () => {
+    const { data, meta, validation } = res.getBody();
+    expect(data).to.have.keys('undocumentedReceiptId');
+    expect(meta.revision).to.equal(1);
+    expect(new Date(meta.createdAt).toISOString()).to.equal(meta.createdAt);
+    expect(meta.updatedAt).to.equal(meta.createdAt);
+    expect(validation.warnings).to.deep.equal([]);
+  });
   test('HTTP 201', () => expect(res.status).to.equal(201));
   test('Fresh identifier', () => {
     const id = res.body.data?.undocumentedReceiptId;

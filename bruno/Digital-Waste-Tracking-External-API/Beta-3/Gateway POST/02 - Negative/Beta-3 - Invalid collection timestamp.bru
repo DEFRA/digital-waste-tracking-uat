@@ -88,8 +88,8 @@ body:json {
 }
 
 script:pre-request {
-  if (bru.getEnvVar('env') !== 'test' || !bru.getEnvVar('apiCode'))
-    throw Error('Select the shared Test environment and configure apiCode');
+  if (!['local', 'test'].includes(bru.getEnvVar('env')) || !bru.getEnvVar('apiCode'))
+    throw Error('Select local or Test and configure apiCode');
 }
 
 tests {
@@ -105,5 +105,5 @@ tests {
 }
 
 docs {
-  DWTC-354. Internal Test, synthetic records only. AC1 and AC4. Inherited OAuth must be available so the request reaches the intended API-code or payload check.
+  DWTC-354. Local or Test, synthetic records only. AC1 and AC4. Inherited OAuth must be available so the request reaches the intended API-code or payload check.
 }

@@ -42,8 +42,8 @@ body:json {
 }
 
 script:pre-request {
-  if (bru.getEnvVar('env') !== 'test' || !bru.getEnvVar('apiCode'))
-    throw Error('Select the shared Test environment and configure apiCode');
+  if (!['local', 'test'].includes(bru.getEnvVar('env')) || !bru.getEnvVar('apiCode'))
+    throw Error('Select local or Test and configure apiCode');
   const state = bru.getVar('gatewayJourney');
   if (!state || state.stage !== 'created' || Date.now() - state.started > 300000)
     throw new Error('Restart the same-version journey at Create movement');
@@ -66,6 +66,15 @@ script:post-response {
 }
 
 tests {
+  test('First revision, matching timestamps and expected ID field', () => {
+    const { data, meta, validation } = res.getBody();
+    expect(data).to.have.keys('movementId');
+    expect(data.movementId).to.equal(bru.getVar('gatewayJourneyMovement'));
+    expect(meta.revision).to.equal(1);
+    expect(new Date(meta.createdAt).toISOString()).to.equal(meta.createdAt);
+    expect(meta.updatedAt).to.equal(meta.createdAt);
+    expect(validation.warnings).to.deep.equal([]);
+  });
   test('Expected response status and media type', function () {
     expect(res.getStatus()).to.equal(201);
     expect(res.getHeader('content-type')).to.match(/^application\/json/i);
@@ -74,5 +83,5 @@ tests {
 }
 
 docs {
-  DWTC-354. Internal Test, synthetic records only. AC1. Run in numeric order within this API version.
+  DWTC-354. Local or Test, synthetic records only. AC1. Run in numeric order within this API version.
 }

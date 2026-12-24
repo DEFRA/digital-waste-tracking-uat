@@ -77,8 +77,8 @@ body:json {
 }
 
 script:pre-request {
-  if (bru.getEnvVar('env') !== 'test' || !bru.getEnvVar('apiCode'))
-    throw Error('Select the shared Test environment and configure apiCode');
+  if (!['local', 'test'].includes(bru.getEnvVar('env')) || !bru.getEnvVar('apiCode'))
+    throw Error('Select local or Test and configure apiCode');
   bru.setVar('timestamp342', new Date(Date.now() - 60000).toISOString());
 }
 
