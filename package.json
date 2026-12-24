@@ -27,6 +27,7 @@
     "test:uat:client-sync-smoke": "sh -c 'REDACT_SENSITIVE_ALLURE_HEADERS=true jest --runInBand --testPathPattern ClientSync --testNamePattern \"@client-sync-smoke\"'",
     "test:uat:beta-1": "jest --testPathPattern \"WasteMovementExternalAPI/phase-2/beta-1\"",
     "test:uat:beta-2": "jest --testPathPattern \"WasteMovementExternalAPI/phase-2/beta-2\"",
+    "test:uat:movement-api": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.movement.config.js --runInBand",
     "test:uat:beta-3": "jest --testPathPattern \"WasteMovementExternalAPI/phase-2/beta-3\"",
     "test:uat:phase-parity": "jest --testPathPattern \"WasteMovementExternalAPI/phase-parity\"",
     "test:zap-gate": "PROXY_MODE=off API_CODE=skipGlobalSetup ORGANISATION_ID=skipGlobalSetup jest --testPathPattern zap-gate",

@@ -4,6 +4,19 @@
 
 This test suite uses Jest for unit and integration testing, ensuring clean and reliable tests for the Digital Waste Tracking service. The framework integrates with Allure for comprehensive test reporting.
 
+## Beta-3 Movement API on shared Compose
+
+From the repository root with Node dependencies installed, start a disposable stack and run the HTTP suite.
+
+```sh
+WASTE_MOVEMENT_API_VERSION=0.34.0 docker compose -f shared-compose/compose.yml up -d --wait waste-tracking-id-backend waste-movement-api
+npm run test:uat:movement-api
+```
+
+This opt-in Jest suite uses the shared Compose fixture on loopback port 3007. Set `MOVEMENT_API_PORT` for a different local port. Each run creates synthetic records. No CDP secrets or OAuth setup are required.
+
+The tests exercise collections (DWTC-357), movement summaries (449), delivery retrieval and recording (451 and 452), cancellation (436) and write metadata (Movement API PR #57). They check observable behaviour through HTTP. Database history and gateway behaviour require separate checks. The default gateway suite remains independent.
+
 ## Jest Test Structure
 
 Tests are written using Jest's describe/it syntax and organized by feature in the `test/specs/` directory.
