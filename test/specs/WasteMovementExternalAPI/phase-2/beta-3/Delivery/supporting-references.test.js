@@ -32,7 +32,7 @@ describe('Beta-3 Delivery Creation - Supporting references', () => {
         movementId,
         beta3.generateBaseCollectionData()
       )
-    expectCollectionCreated(collectionResponse)
+    expectCollectionCreated(collectionResponse, movementId)
 
     return movementId
   }

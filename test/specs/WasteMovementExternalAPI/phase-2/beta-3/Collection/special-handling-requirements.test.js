@@ -43,7 +43,7 @@ describe('Beta-3 Collection Creation - Special handling requirements', () => {
           collectionData
         )
 
-      expectCollectionCreated(response)
+      expectCollectionCreated(response, movementId)
     })
   })
 

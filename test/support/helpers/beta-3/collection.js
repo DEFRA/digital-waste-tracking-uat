@@ -1,18 +1,14 @@
 import { expect } from '@jest/globals'
 import { beta3 } from '../../test-data-manager.js'
+import { expectRecordCreated } from './meta.js'
 
 /**
  * Asserts that POST /beta-3/movements/{movementId}/collection recorded a collection.
  * @param {Object} response - API response
+ * @param {string} movementId - Movement ID used in the request path
  */
-export function expectCollectionCreated(response) {
-  expect(response.statusCode).toBe(201)
-  expect(response.json).toEqual({
-    data: null,
-    validation: {
-      warnings: []
-    }
-  })
+export function expectCollectionCreated(response, movementId) {
+  expectRecordCreated(response, { movementId })
 }
 
 /**

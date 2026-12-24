@@ -34,7 +34,7 @@ describe('Beta-3 Receipt Creation - Supporting references', () => {
         movementId,
         beta3.generateBaseCollectionData()
       )
-    expectCollectionCreated(collectionResponse)
+    expectCollectionCreated(collectionResponse, movementId)
 
     const deliveryResponse =
       await globalThis.apis.wasteMovementExternalAPI.beta3.createDelivery(
