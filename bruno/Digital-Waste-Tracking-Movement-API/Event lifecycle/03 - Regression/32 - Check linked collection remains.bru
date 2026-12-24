@@ -1,0 +1,30 @@
+meta {
+  name: 32 - Check linked collection remains
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/beta-3/movements/{{eventMovementId}}/collection
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  if (
+    !bru.getVar('eventMovementId') ||
+    bru.getVar('eventScope') !==
+      JSON.stringify([
+        bru.getEnvVar('baseUrl'),
+        bru.getEnvVar('organisationId'),
+        bru.getEnvVar('clientId')
+      ])
+  )
+    throw Error('Restart at 01');
+}
+
+tests {
+  test('HTTP 200', () => expect(res.status).to.equal(200));
+  test('Unchanged', () =>
+    expect(res.body.meta).to.deep.equal(bru.getVar('eventCollectionMeta')));
+}

@@ -1,0 +1,41 @@
+meta {
+  name: 23 - Read hazardous delivery
+  type: http
+  seq: 23
+}
+
+get {
+  url: {{baseUrl}}/beta-3/deliveries/{{eventHazardousId}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  if (
+    bru.getVar('eventScope') !==
+    JSON.stringify([
+      bru.getEnvVar('baseUrl'),
+      bru.getEnvVar('organisationId'),
+      bru.getEnvVar('clientId')
+    ])
+  )
+    throw Error('Restart at 01');
+  if (!bru.getVar('eventHazardousId'))
+    throw Error('Missing eventHazardousId. Restart at 01');
+  bru.setVar(
+    'eventTime',
+    new Date(bru.getVar('eventStart') - 1800000).toISOString()
+  );
+}
+
+tests {
+  test('Delivery and waste type', () => {
+    expect(res.body.data.deliveryId).to.equal(bru.getVar('eventHazardousId'));
+    expect(res.body.data.wasteType).to.equal('HAZARDOUS');
+  });
+  test('HTTP 200', () => expect(res.status).to.equal(200));
+  test('GET metadata matches last write', () => {
+    expect(res.body.meta).to.be.an('object');
+    expect(res.body.meta).to.deep.equal(bru.getVar('eventHazDeliveryMeta'));
+  });
+}

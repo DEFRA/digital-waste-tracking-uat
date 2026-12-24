@@ -1,0 +1,78 @@
+meta {
+  name: Beta-3 - 2 Record collection
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/beta-3/movements/{{gatewayJourneyMovement}}/collection
+  body: json
+  auth: inherit
+}
+
+headers {
+  x-api-code: {{apiCode}}
+}
+
+body:json {
+  {
+      "carrier": {
+        "organisationName": "Carrier Demo Ltd",
+        "registrationNumber": "CBDU123456",
+        "meansOfTransport": "ROAD",
+        "vehicleRegistration": "AB12 CDE",
+        "contactDetails": {
+          "emailAddress": "carrier@example.com",
+          "phoneNumber": "01234567890"
+        }
+      },
+      "isDutyOfCareConfirmed": true,
+      "collectionDateTime": "{{gatewayJourneyTime}}",
+      "collectionSite": {
+        "address": {
+          "fullAddress": "10 Industrial Way, Test City",
+          "postcode": "TE1 2PQ"
+        },
+        "contactDetails": {
+          "emailAddress": "site@example.com",
+          "phoneNumber": "01234567890"
+        }
+      }
+    }
+}
+
+script:pre-request {
+  if (bru.getEnvVar('env') !== 'test' || !bru.getEnvVar('apiCode'))
+    throw Error('Select the shared Test environment and configure apiCode');
+  const state = bru.getVar('gatewayJourney');
+  if (!state || state.stage !== 'created' || Date.now() - state.started > 300000)
+    throw new Error('Restart the same-version journey at Create movement');
+  bru.deleteVar('gatewayJourney');
+  bru.setVar('gatewayJourneyMovement', state.id);
+  bru.setVar('gatewayJourneyStarted', state.started);
+  bru.setVar('gatewayJourneyTime', new Date().toISOString());
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    const id = bru.getVar('gatewayJourneyMovement');
+    if (/^[A-Z0-9]{8,9}$/.test(id || ''))
+      bru.setVar('gatewayJourney', {
+        started: bru.getVar('gatewayJourneyStarted'),
+        stage: 'collected',
+        id
+      });
+  }
+}
+
+tests {
+  test('Expected response status and media type', function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getHeader('content-type')).to.match(/^application\/json/i);
+    expect(res.getHeader('x-request-id')).to.be.a('string').and.not.empty;
+  });
+}
+
+docs {
+  DWTC-354. Internal Test, synthetic records only. AC1. Run in numeric order within this API version.
+}
